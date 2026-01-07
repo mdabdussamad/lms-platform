@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+JS_PROJECT_EXPORT.md
+.ai-export-snapshot.json
+
