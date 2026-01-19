@@ -14,10 +14,7 @@ interface LessonAITutorProps {
   courseTitle: string;
 }
 
-export default function LessonAITutor({
-  lessonTitle,
-  courseTitle,
-}: LessonAITutorProps) {
+export default function LessonAITutor({ lessonTitle, courseTitle }: LessonAITutorProps) {
   const [input, setInput] = useState("");
 
   const { messages, sendMessage, status } = useChat();
@@ -80,9 +77,7 @@ Ask me anything about this lesson — concepts, code, explanations, or summaries
 
                 <div
                   className={`max-w-[75%] px-4 py-3 rounded-2xl shadow-sm ${
-                    m.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
+                    m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"
                   }`}
                 >
                   {getMessageText(m)}

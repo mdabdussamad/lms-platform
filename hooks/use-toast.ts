@@ -1,3 +1,4 @@
+// components/hooks/use-toast.ts
 "use client";
 
 import * as React from "react";
@@ -22,19 +23,23 @@ export interface Toast extends ToastProps {
 const TOAST_LIMIT = 5;
 const TOAST_REMOVE_DELAY = 1000;
 
-type ActionType = {
-  type: "ADD_TOAST";
-  toast: Toast;
-} | {
-  type: "UPDATE_TOAST";
-  toast: Partial<Toast> & { id: string };
-} | {
-  type: "DISMISS_TOAST";
-  toastId?: string;
-} | {
-  type: "REMOVE_TOAST";
-  toastId?: string;
-};
+type ActionType =
+  | {
+      type: "ADD_TOAST";
+      toast: Toast;
+    }
+  | {
+      type: "UPDATE_TOAST";
+      toast: Partial<Toast> & { id: string };
+    }
+  | {
+      type: "DISMISS_TOAST";
+      toastId?: string;
+    }
+  | {
+      type: "REMOVE_TOAST";
+      toastId?: string;
+    };
 
 interface State {
   toasts: Toast[];
@@ -69,9 +74,7 @@ export const reducer = (state: State, action: ActionType): State => {
     case "UPDATE_TOAST":
       return {
         ...state,
-        toasts: state.toasts.map((t) =>
-          t.id === action.toast.id ? { ...t, ...action.toast } : t
-        ),
+        toasts: state.toasts.map((t) => (t.id === action.toast.id ? { ...t, ...action.toast } : t)),
       };
 
     case "DISMISS_TOAST": {
@@ -81,9 +84,7 @@ export const reducer = (state: State, action: ActionType): State => {
         addToRemoveQueue(toastId);
         return {
           ...state,
-          toasts: state.toasts.map((t) =>
-            t.id === toastId ? { ...t, open: false } : t
-          ),
+          toasts: state.toasts.map((t) => (t.id === toastId ? { ...t, open: false } : t)),
         };
       }
 
@@ -190,14 +191,14 @@ toast.dismiss = (toastId?: string) => {
   dispatch({ type: "DISMISS_TOAST", toastId });
 };
 
-toast.promise = <T,>(
+toast.promise = <T>(
   promise: Promise<T>,
   messages: {
     loading: string;
     success: string | ((data: T) => string);
     error: string | ((error: unknown) => string);
   },
-  options?: Omit<ToastProps, "title">
+  options?: Omit<ToastProps, "title">,
 ) => {
   const loadingId = toast({
     title: messages.loading,
@@ -208,9 +209,8 @@ toast.promise = <T,>(
 
   promise
     .then((data) => {
-      const successMessage = typeof messages.success === "function"
-        ? messages.success(data)
-        : messages.success;
+      const successMessage =
+        typeof messages.success === "function" ? messages.success(data) : messages.success;
 
       toast.success({
         title: successMessage,
@@ -218,9 +218,8 @@ toast.promise = <T,>(
       });
     })
     .catch((error) => {
-      const errorMessage = typeof messages.error === "function"
-        ? messages.error(error)
-        : messages.error;
+      const errorMessage =
+        typeof messages.error === "function" ? messages.error(error) : messages.error;
 
       toast.error({
         title: errorMessage,

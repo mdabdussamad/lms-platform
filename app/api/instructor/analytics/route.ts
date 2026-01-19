@@ -8,12 +8,9 @@ import { authOptions } from "@/lib/auth";
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session || session.user.role !== "INSTRUCTOR") {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
@@ -50,7 +47,7 @@ export async function GET(request: NextRequest) {
 
       // Enrollment trends
       prisma.enrollment.groupBy({
-        by: ['enrolledAt'],
+        by: ["enrolledAt"],
         where: {
           course: {
             instructorId: session.user.id,
@@ -61,7 +58,7 @@ export async function GET(request: NextRequest) {
         },
         _count: true,
         orderBy: {
-          enrolledAt: 'asc',
+          enrolledAt: "asc",
         },
       }),
 
@@ -77,7 +74,7 @@ export async function GET(request: NextRequest) {
         },
         orderBy: {
           enrollments: {
-            _count: 'desc',
+            _count: "desc",
           },
         },
         take: 5,
@@ -104,7 +101,7 @@ export async function GET(request: NextRequest) {
           },
         },
         orderBy: {
-          enrolledAt: 'desc',
+          enrolledAt: "desc",
         },
         take: 10,
       }),
@@ -129,12 +126,12 @@ export async function GET(request: NextRequest) {
         avgCourseRating: 0, // Add when reviews are implemented
       },
       trends: {
-        enrollments: enrollmentTrends.map(trend => ({
+        enrollments: enrollmentTrends.map((trend) => ({
           date: trend.enrolledAt,
           count: trend._count,
         })),
       },
-      topCourses: topCourses.map(course => ({
+      topCourses: topCourses.map((course) => ({
         id: course.id,
         title: course.title,
         enrollments: course._count.enrollments,
@@ -144,9 +141,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Analytics error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch analytics" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch analytics" }, { status: 500 });
   }
 }

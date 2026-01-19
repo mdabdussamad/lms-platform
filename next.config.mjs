@@ -1,93 +1,22 @@
-// import type { NextConfig } from "next";
-
-// const nextConfig: NextConfig = {
-//   /* config options here */
-// };
-
-// export default nextConfig;
-
-// next.config.mjs  
 /** @type {import('next').NextConfig} */
-// const nextConfig = {
-//   reactStrictMode: true,
-//   images: {
-//     domains: [
-//       'lh3.googleusercontent.com',
-//       'avatars.githubusercontent.com',
-//       'your-s3-bucket.s3.amazonaws.com',
-//       'your-domain.com',
-//       'images.unsplash.com',
-//     ],
-//   },
-//   // Security headers
-//   async headers() {
-//     return [
-//       {
-//         source: '/(.*)',
-//         headers: [
-//           {
-//             key: 'X-DNS-Prefetch-Control',
-//             value: 'on'
-//           },
-//           {
-//             key: 'Strict-Transport-Security',
-//             value: 'max-age=63072000; includeSubDomains; preload'
-//           },
-//           {
-//             key: 'X-XSS-Protection',
-//             value: '1; mode=block'
-//           },
-//           {
-//             key: 'X-Frame-Options',
-//             value: 'SAMEORIGIN'
-//           },
-//           {
-//             key: 'X-Content-Type-Options',
-//             value: 'nosniff'
-//           },
-//           {
-//             key: 'Referrer-Policy',
-//             value: 'origin-when-cross-origin'
-//           }
-//         ],
-//       },
-//     ];
-//   },
-// };
+import { withSentryConfig } from "@sentry/nextjs";
 
-// export default nextConfig;
-
-// next.config.mjs
-/** @type {import('next').NextConfig} */
 const nextConfig = {
-  // reactStrictMode: true, // Optional — it's true by default in Next.js 16
+  reactStrictMode: false, // ← Add this
+  compress: true,
 
+  // Image optimization (remote patterns)
   images: {
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "your-s3-bucket.s3.amazonaws.com", // Replace with your actual bucket
-      },
-      {
-        protocol: "https",
-        hostname: "your-domain.com", // Replace or remove if not needed
-      },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+      { protocol: "https", hostname: "avatars.githubusercontent.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "**" }, // wildcard for flexibility (careful in prod)
+      { protocol: "https", hostname: "utfs.io" }, // Uploadthing
     ],
   },
 
-  // Security headers (good practice — keep them!)
+  // Security headers
   async headers() {
     return [
       {
@@ -98,11 +27,19 @@ const nextConfig = {
           { key: "X-XSS-Protection", value: "1; mode=block" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "origin-when-cross-origin" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
     ];
   },
+
+  // Optional modern features
+  experimental: {
+    optimizePackageImports: ["lucide-react"],   
+  },
 };
 
-export default nextConfig;
+// Wrap with Sentry for sourcemaps & error tracking
+export default withSentryConfig(nextConfig, {
+  silent: true, // hides sourcemap upload logs
+});

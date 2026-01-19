@@ -74,9 +74,7 @@ export function SignInForm() {
               autoCorrect="off"
               disabled={isLoading}
               value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               required
             />
           </div>
@@ -96,25 +94,19 @@ export function SignInForm() {
               autoComplete="current-password"
               disabled={isLoading}
               value={formData.password}
-              onChange={(e) =>
-                setFormData({ ...formData, password: e.target.value })
-              }
+              onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               required
             />
           </div>
           {(error || formError) && (
             <div className="rounded-md bg-destructive/15 p-3">
               <p className="text-sm text-destructive">
-                {error === "CredentialsSignin"
-                  ? "Invalid email or password"
-                  : formError || error}
+                {error === "CredentialsSignin" ? "Invalid email or password" : formError || error}
               </p>
             </div>
           )}
           <Button type="submit" disabled={isLoading}>
-            {isLoading && (
-              <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
-            )}
+            {isLoading && <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />}
             Sign In
           </Button>
         </div>
@@ -124,17 +116,10 @@ export function SignInForm() {
           <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">
-            Or continue with
-          </span>
+          <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
         </div>
       </div>
-      <Button
-        variant="outline"
-        type="button"
-        disabled={isLoading}
-        onClick={handleGoogleSignIn}
-      >
+      <Button variant="outline" type="button" disabled={isLoading} onClick={handleGoogleSignIn}>
         {isLoading ? (
           <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
         ) : (
@@ -144,10 +129,7 @@ export function SignInForm() {
       </Button>
       <div className="text-center text-sm">
         Don&apos;t have an account?{" "}
-        <Link
-          href="/auth/signup"
-          className="underline underline-offset-4 hover:text-primary"
-        >
+        <Link href="/auth/signup" className="underline underline-offset-4 hover:text-primary">
           Sign up
         </Link>
       </div>

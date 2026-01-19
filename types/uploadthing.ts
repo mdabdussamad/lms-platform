@@ -15,9 +15,7 @@ export interface UploadResponse<T = any> {
 }
 
 // Type-safe upload complete handler
-export type UploadCompleteHandler = (
-  res: UploadResponse[] | undefined
-) => void;
+export type UploadCompleteHandler = (res: UploadResponse[] | undefined) => void;
 
 // Type-safe upload error handler
 export type UploadErrorHandler = (error: Error) => void;

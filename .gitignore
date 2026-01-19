@@ -31,10 +31,17 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # vercel
 .vercel
+
+# prisma
+prisma/migrations
 
 # typescript
 *.tsbuildinfo
@@ -42,3 +49,7 @@ next-env.d.ts
 JS_PROJECT_EXPORT.md
 .ai-export-snapshot.json
 
+
+# Sentry Config File
+.env.sentry-build-plugin
+.sentryclirc

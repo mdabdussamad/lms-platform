@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Prisma
+/prisma/migrations/
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Generated files
+*.log
+.env*.local

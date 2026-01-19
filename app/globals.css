@@ -3,16 +3,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Define CSS variables for light & dark mode */
 :root {
   --radius: 0.625rem;
 
+  /* Light mode defaults */
   --color-background: oklch(1 0 0);
   --color-foreground: oklch(0.145 0 0);
   --color-card: oklch(1 0 0);
   --color-card-foreground: oklch(0.145 0 0);
   --color-popover: oklch(1 0 0);
   --color-popover-foreground: oklch(0.145 0 0);
-  --color-primary: oklch(0.205 0 0);
+  --color-primary: oklch(0.62 0.25 260); /* example primary - adjust hue/chroma/lightness */
   --color-primary-foreground: oklch(0.985 0 0);
   --color-secondary: oklch(0.97 0 0);
   --color-secondary-foreground: oklch(0.205 0 0);
@@ -24,8 +26,11 @@
   --color-border: oklch(0.922 0 0);
   --color-input: oklch(0.922 0 0);
   --color-ring: oklch(0.708 0 0);
- 
+
+  /* RGB version of primary for opacity in gradients (used in bg-gradient-radial) */
+  --primary-rgb: 59 130 246; /* RGB of your --color-primary - update if you change primary */
 }
+
 .dark {
   --color-background: oklch(0.145 0 0);
   --color-foreground: oklch(0.985 0 0);
@@ -33,7 +38,7 @@
   --color-card-foreground: oklch(0.985 0 0);
   --color-popover: oklch(0.205 0 0);
   --color-popover-foreground: oklch(0.985 0 0);
-  --color-primary: oklch(0.922 0 0);
+  --color-primary: oklch(0.68 0.2 260); /* slightly brighter in dark mode - optional */
   --color-primary-foreground: oklch(0.205 0 0);
   --color-secondary: oklch(0.269 0 0);
   --color-secondary-foreground: oklch(0.985 0 0);
@@ -45,19 +50,30 @@
   --color-border: oklch(1 0 0 / 10%);
   --color-input: oklch(1 0 0 / 15%);
   --color-ring: oklch(0.556 0 0);
-  
 }
 
+/* Base styles */
 @layer base {
   * {
     @apply border-border;
   }
 
   *:focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2;
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Custom utilities (e.g. your radial gradient) */
+@layer utilities {
+  .bg-gradient-radial {
+    background-image: radial-gradient(
+      circle at 20% 80%,
+      rgba(var(--primary-rgb), 0.3) 0%,
+      transparent 50%
+    );
   }
 }

@@ -4,13 +4,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { 
-  ShoppingCart, 
-  CreditCard, 
-  Lock, 
-  Check, 
-  Loader2,
-} from "lucide-react";
+import { ShoppingCart, CreditCard, Lock, Check, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,11 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { toast } from "sonner";
 
 interface EnrollButtonProps {
@@ -53,7 +43,7 @@ export default function EnrollButton({
   const [isLoading, setIsLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"card" | "paypal" | null>(null);
-  
+
   const { data: session, status } = useSession();
   const router = useRouter();
 
@@ -112,7 +102,7 @@ export default function EnrollButton({
       }
 
       const data = await response.json();
-      
+
       toast.success("Successfully enrolled!", {
         description: `You are now enrolled in "${courseTitle}"`,
       });
@@ -139,14 +129,13 @@ export default function EnrollButton({
     }
 
     setIsLoading(true);
-    
+
     try {
       // Simulate payment processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       // After "payment", enroll the user
       await enrollCourse();
-      
     } catch (error) {
       toast.error("Payment failed", {
         description: "Please try again or use a different payment method",
@@ -160,11 +149,11 @@ export default function EnrollButton({
     if (isEnrolled) {
       return "Continue Learning";
     }
-    
+
     if (price === 0) {
       return "Enroll for Free";
     }
-    
+
     return showPrice ? `Enroll Now - ${formatPrice(price)}` : "Enroll Now";
   };
 
@@ -172,11 +161,11 @@ export default function EnrollButton({
     if (isLoading) {
       return <Loader2 className="h-4 w-4 animate-spin" />;
     }
-    
+
     if (isEnrolled) {
       return <Check className="h-4 w-4" />;
     }
-    
+
     return price > 0 ? <ShoppingCart className="h-4 w-4" /> : <Lock className="h-4 w-4" />;
   };
 
@@ -208,9 +197,7 @@ export default function EnrollButton({
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
               <div className="flex justify-between items-center">
                 <span className="font-medium">Course Price</span>
-                <span className="text-2xl font-bold text-green-600">
-                  {formatPrice(price)}
-                </span>
+                <span className="text-2xl font-bold text-green-600">{formatPrice(price)}</span>
               </div>
               <div className="text-sm text-gray-500 dark:text-gray-400 mt-2">
                 Includes lifetime access, certificate, and all future updates
@@ -220,7 +207,7 @@ export default function EnrollButton({
             {/* Payment Methods */}
             <div className="space-y-3">
               <h3 className="font-medium">Select Payment Method</h3>
-              
+
               <Button
                 type="button"
                 variant={paymentMethod === "card" ? "default" : "outline"}
@@ -230,7 +217,7 @@ export default function EnrollButton({
                 <CreditCard className="mr-2 h-5 w-5" />
                 Credit/Debit Card
               </Button>
-              
+
               <Button
                 type="button"
                 variant={paymentMethod === "paypal" ? "default" : "outline"}
@@ -255,11 +242,7 @@ export default function EnrollButton({
           </div>
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setIsDialogOpen(false)}
-              disabled={isLoading}
-            >
+            <Button variant="outline" onClick={() => setIsDialogOpen(false)} disabled={isLoading}>
               Cancel
             </Button>
             <Button

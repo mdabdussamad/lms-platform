@@ -31,18 +31,21 @@ import { courseSchema, CourseInput } from "@/lib/validation";
 
 // Create a form schema with proper defaults for form initialization
 const courseFormSchema = z.object({
-  title: z.string()
-    .min(3, 'Title must be at least 3 characters')
-    .max(100, 'Title must be less than 100 characters'),
-  description: z.string()
-    .min(10, 'Description must be at least 10 characters')
-    .max(2000, 'Description must be less than 2000 characters'),
-  price: z.coerce.number()
-    .min(0, 'Price cannot be negative')
-    .max(10000, 'Price cannot exceed $10,000'),
-  category: z.string().min(1, 'Category is required'),
-  thumbnail: z.string().url('Must be a valid URL'),
-  level: z.enum(['beginner', 'intermediate', 'advanced']),
+  title: z
+    .string()
+    .min(3, "Title must be at least 3 characters")
+    .max(100, "Title must be less than 100 characters"),
+  description: z
+    .string()
+    .min(10, "Description must be at least 10 characters")
+    .max(2000, "Description must be less than 2000 characters"),
+  price: z.coerce
+    .number()
+    .min(0, "Price cannot be negative")
+    .max(10000, "Price cannot exceed $10,000"),
+  category: z.string().min(1, "Category is required"),
+  thumbnail: z.string().url("Must be a valid URL"),
+  level: z.enum(["beginner", "intermediate", "advanced"]),
   language: z.string(),
   prerequisites: z.array(z.string()),
   objectives: z.array(z.string()),
@@ -62,10 +65,10 @@ const defaultValues: CourseFormData = {
   objectives: [],
 };
 
-export function CourseForm({ 
+export function CourseForm({
   initialData,
   onSubmit,
-  isSubmitting = false 
+  isSubmitting = false,
 }: {
   initialData?: Partial<CourseFormData>;
   onSubmit: (data: CourseFormData) => Promise<void>;
@@ -93,7 +96,10 @@ export function CourseForm({
 
   const handleRemovePrerequisite = (index: number) => {
     const current = form.getValues("prerequisites");
-    form.setValue("prerequisites", current.filter((_, i) => i !== index));
+    form.setValue(
+      "prerequisites",
+      current.filter((_, i) => i !== index),
+    );
   };
 
   const handleAddObjective = () => {
@@ -106,7 +112,10 @@ export function CourseForm({
 
   const handleRemoveObjective = (index: number) => {
     const current = form.getValues("objectives");
-    form.setValue("objectives", current.filter((_, i) => i !== index));
+    form.setValue(
+      "objectives",
+      current.filter((_, i) => i !== index),
+    );
   };
 
   const handleSubmit = async (data: CourseFormData) => {
@@ -125,7 +134,7 @@ export function CourseForm({
           {/* Basic Information */}
           <div className="space-y-6 md:col-span-2">
             <h3 className="text-lg font-medium">Basic Information</h3>
-            
+
             <FormField
               control={form.control}
               name="title"
@@ -172,19 +181,14 @@ export function CourseForm({
                   <FormLabel>Thumbnail URL</FormLabel>
                   <FormControl>
                     <div className="flex gap-2">
-                      <Input
-                        placeholder="https://example.com/image.jpg"
-                        {...field}
-                      />
+                      <Input placeholder="https://example.com/image.jpg" {...field} />
                       <Button type="button" variant="outline">
                         <Upload className="h-4 w-4 mr-2" />
                         Upload
                       </Button>
                     </div>
                   </FormControl>
-                  <FormDescription>
-                    Recommended size: 1280x720 pixels
-                  </FormDescription>
+                  <FormDescription>Recommended size: 1280x720 pixels</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -194,15 +198,15 @@ export function CourseForm({
           {/* Course Details */}
           <div className="space-y-6">
             <h3 className="text-lg font-medium">Course Details</h3>
-            
+
             <FormField
               control={form.control}
               name="category"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Category</FormLabel>
-                  <Select 
-                    onValueChange={field.onChange} 
+                  <Select
+                    onValueChange={field.onChange}
                     defaultValue={field.value}
                     value={field.value}
                   >
@@ -233,8 +237,8 @@ export function CourseForm({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Level</FormLabel>
-                  <Select 
-                    onValueChange={field.onChange} 
+                  <Select
+                    onValueChange={field.onChange}
                     defaultValue={field.value}
                     value={field.value}
                   >
@@ -285,9 +289,7 @@ export function CourseForm({
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Set 0 for free courses
-                  </FormDescription>
+                  <FormDescription>Set 0 for free courses</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -297,7 +299,7 @@ export function CourseForm({
           {/* Requirements & Objectives */}
           <div className="space-y-6">
             <h3 className="text-lg font-medium">Requirements & Objectives</h3>
-            
+
             <div className="space-y-4">
               <FormLabel>Prerequisites</FormLabel>
               <div className="flex gap-2">
@@ -305,7 +307,9 @@ export function CourseForm({
                   placeholder="e.g., Basic JavaScript knowledge"
                   value={prerequisiteInput}
                   onChange={(e) => setPrerequisiteInput(e.target.value)}
-                  onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), handleAddPrerequisite())}
+                  onKeyPress={(e) =>
+                    e.key === "Enter" && (e.preventDefault(), handleAddPrerequisite())
+                  }
                 />
                 <Button type="button" onClick={handleAddPrerequisite} size="icon">
                   <Plus className="h-4 w-4" />
@@ -334,7 +338,9 @@ export function CourseForm({
                   placeholder="What will students learn?"
                   value={objectiveInput}
                   onChange={(e) => setObjectiveInput(e.target.value)}
-                  onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), handleAddObjective())}
+                  onKeyPress={(e) =>
+                    e.key === "Enter" && (e.preventDefault(), handleAddObjective())
+                  }
                 />
                 <Button type="button" onClick={handleAddObjective} size="icon">
                   <Plus className="h-4 w-4" />

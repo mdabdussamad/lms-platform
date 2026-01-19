@@ -1,20 +1,20 @@
 // types/css.d.ts
-declare module '*.css' {
+declare module "*.css" {
   const content: { [className: string]: string };
   export default content;
 }
 
-declare module '*.scss' {
+declare module "*.scss" {
   const content: { [className: string]: string };
   export default content;
 }
 
-declare module '*.sass' {
+declare module "*.sass" {
   const content: { [className: string]: string };
   export default content;
 }
 
-declare module '*.less' {
+declare module "*.less" {
   const content: { [className: string]: string };
   export default content;
 }

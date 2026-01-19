@@ -3,16 +3,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  Star, 
-  Users, 
-  Clock, 
-  BookOpen, 
-  Award, 
+import {
+  Star,
+  Users,
+  Clock,
+  BookOpen,
+  Award,
   CheckCircle,
   User,
   ChevronRight,
-  Eye
+  Eye,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -73,7 +73,7 @@ export default function CourseCard({
   }
 
   // Helper functions (single declaration)
-  const formatPrice = (price: number) => price === 0 ? "Free" : `$${price.toFixed(2)}`;
+  const formatPrice = (price: number) => (price === 0 ? "Free" : `$${price.toFixed(2)}`);
 
   const formatDuration = (minutes?: number) => {
     if (!minutes) return "0m";
@@ -88,28 +88,49 @@ export default function CourseCard({
 
   const getLevelColor = (level?: string | null) => {
     switch (level?.toLowerCase()) {
-      case "beginner": return "bg-green-100 text-green-800 border-green-200";
-      case "intermediate": return "bg-yellow-100 text-yellow-800 border-yellow-200";
-      case "advanced": return "bg-red-100 text-red-800 border-red-200";
-      default: return "bg-gray-100 text-gray-800 border-gray-200";
+      case "beginner":
+        return "bg-green-100 text-green-800 border-green-200";
+      case "intermediate":
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "advanced":
+        return "bg-red-100 text-red-800 border-red-200";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-200";
     }
   };
 
-  const getInitials = (name: string) => name.split(" ").map(word => word[0]).join("").toUpperCase().slice(0, 2);
+  const getInitials = (name: string) =>
+    name
+      .split(" ")
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
 
-  const truncateText = (text: string, maxLength: number) => text.length <= maxLength ? text : text.substring(0, maxLength) + "...";
+  const truncateText = (text: string, maxLength: number) =>
+    text.length <= maxLength ? text : text.substring(0, maxLength) + "...";
 
   // Compact Variant
   if (variant === "compact") {
     return (
-      <div className={`group bg-white dark:bg-gray-900 rounded-lg border dark:border-gray-800 overflow-hidden hover:shadow-lg transition-shadow duration-300 ${className}`}>
+      <div
+        className={`group bg-white dark:bg-gray-900 rounded-lg border dark:border-gray-800 overflow-hidden hover:shadow-lg transition-shadow duration-300 ${className}`}
+      >
         <Link href={`/courses/${course.id}`} className="block">
           <div className="flex">
             <div className="relative w-32 h-32 shrink-0">
-              <Image src={course.thumbnail} alt={course.title} fill className="object-cover" sizes="128px" />
+              <Image
+                src={course.thumbnail}
+                alt={course.title}
+                fill
+                className="object-cover"
+                sizes="128px"
+              />
               {!course.published && (
                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                  <span className="text-xs text-white font-medium px-2 py-1 bg-black/70 rounded">Draft</span>
+                  <span className="text-xs text-white font-medium px-2 py-1 bg-black/70 rounded">
+                    Draft
+                  </span>
                 </div>
               )}
             </div>
@@ -125,11 +146,15 @@ export default function CourseCard({
                   </p>
                 </div>
                 <div className="ml-4 text-right">
-                  <div className="text-lg font-bold text-gray-900 dark:text-white">{formatPrice(course.price)}</div>
+                  <div className="text-lg font-bold text-gray-900 dark:text-white">
+                    {formatPrice(course.price)}
+                  </div>
                   {course.averageRating && (
                     <div className="flex items-center justify-end mt-1">
                       <Star className="h-3 w-3 text-yellow-500 fill-current" />
-                      <span className="text-xs text-gray-600 dark:text-gray-400 ml-1">{formatRating(course.averageRating)}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-400 ml-1">
+                        {formatRating(course.averageRating)}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -138,7 +163,10 @@ export default function CourseCard({
               <div className="flex items-center justify-between mt-4">
                 <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
                   {course.level && (
-                    <Badge variant="outline" className={`text-xs px-2 py-0.5 ${getLevelColor(course.level)}`}>
+                    <Badge
+                      variant="outline"
+                      className={`text-xs px-2 py-0.5 ${getLevelColor(course.level)}`}
+                    >
                       {course.level}
                     </Badge>
                   )}
@@ -154,9 +182,17 @@ export default function CourseCard({
                   <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
                     <div className="h-6 w-6 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-2">
                       {course.instructor.image ? (
-                        <Image src={course.instructor.image} alt={course.instructor.name} width={24} height={24} className="rounded-full" />
+                        <Image
+                          src={course.instructor.image}
+                          alt={course.instructor.name}
+                          width={24}
+                          height={24}
+                          className="rounded-full"
+                        />
                       ) : (
-                        <span className="text-xs font-medium">{getInitials(course.instructor.name)}</span>
+                        <span className="text-xs font-medium">
+                          {getInitials(course.instructor.name)}
+                        </span>
                       )}
                     </div>
                     {truncateText(course.instructor.name, 15)}
@@ -172,7 +208,9 @@ export default function CourseCard({
 
   // Default Variant (Most Common)
   return (
-    <div className={`group bg-white dark:bg-gray-900 rounded-xl border dark:border-gray-800 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${className}`}>
+    <div
+      className={`group bg-white dark:bg-gray-900 rounded-xl border dark:border-gray-800 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 ${className}`}
+    >
       <Link href={`/courses/${course.id}`} className="block h-full">
         {/* Thumbnail */}
         <div className="relative aspect-video overflow-hidden bg-gray-100 dark:bg-gray-800">
@@ -183,7 +221,7 @@ export default function CourseCard({
             className="object-cover group-hover:scale-105 transition-transform duration-300"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-          
+
           <div className="absolute top-3 left-3 flex flex-col gap-2">
             {!course.published && (
               <Badge variant="secondary" className="px-2 py-1 text-xs bg-black/70 text-white">
@@ -198,7 +236,9 @@ export default function CourseCard({
               </Badge>
             )}
             {course.price === 0 && (
-              <Badge variant="secondary" className="px-2 py-1 text-xs bg-green-500 text-white">Free</Badge>
+              <Badge variant="secondary" className="px-2 py-1 text-xs bg-green-500 text-white">
+                Free
+              </Badge>
             )}
           </div>
 
@@ -213,7 +253,10 @@ export default function CourseCard({
 
           {showProgress && isEnrolled && (
             <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-gray-200 dark:bg-gray-700">
-              <div className="h-full bg-green-500 transition-all duration-300" style={{ width: `${progress}%` }} />
+              <div
+                className="h-full bg-green-500 transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
             </div>
           )}
         </div>
@@ -222,9 +265,14 @@ export default function CourseCard({
         <div className="p-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs px-2 py-1">{course.category}</Badge>
+              <Badge variant="outline" className="text-xs px-2 py-1">
+                {course.category}
+              </Badge>
               {course.level && (
-                <Badge variant="outline" className={`text-xs px-2 py-1 ${getLevelColor(course.level)}`}>
+                <Badge
+                  variant="outline"
+                  className={`text-xs px-2 py-1 ${getLevelColor(course.level)}`}
+                >
                   {course.level}
                 </Badge>
               )}
@@ -241,8 +289,18 @@ export default function CourseCard({
                   onWishlistToggle();
                 }}
               >
-                <svg className={`h-4 w-4 ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"}`} fill={isWishlisted ? "currentColor" : "none"} stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                <svg
+                  className={`h-4 w-4 ${isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"}`}
+                  fill={isWishlisted ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                  />
                 </svg>
               </Button>
             )}
@@ -261,8 +319,12 @@ export default function CourseCard({
               {course.averageRating && (
                 <div className="flex items-center">
                   <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                  <span className="ml-1 text-sm font-medium text-gray-900 dark:text-white">{formatRating(course.averageRating)}</span>
-                  <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">({course.totalRatings || 0})</span>
+                  <span className="ml-1 text-sm font-medium text-gray-900 dark:text-white">
+                    {formatRating(course.averageRating)}
+                  </span>
+                  <span className="ml-1 text-xs text-gray-500 dark:text-gray-400">
+                    ({course.totalRatings || 0})
+                  </span>
                 </div>
               )}
               <div className="flex items-center text-sm text-gray-500 dark:text-gray-400">
@@ -277,7 +339,9 @@ export default function CourseCard({
               )}
             </div>
             {course.totalLessons && (
-              <div className="text-sm text-gray-500 dark:text-gray-400">{course.totalLessons} lessons</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                {course.totalLessons} lessons
+              </div>
             )}
           </div>
 
@@ -286,13 +350,21 @@ export default function CourseCard({
               <div className="flex items-center">
                 <div className="h-8 w-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-2 overflow-hidden">
                   {course.instructor.image ? (
-                    <Image src={course.instructor.image} alt={course.instructor.name} width={32} height={32} className="rounded-full object-cover" />
+                    <Image
+                      src={course.instructor.image}
+                      alt={course.instructor.name}
+                      width={32}
+                      height={32}
+                      className="rounded-full object-cover"
+                    />
                   ) : (
                     <User className="h-4 w-4 text-gray-500 dark:text-gray-400" />
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{truncateText(course.instructor.name, 20)}</p>
+                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    {truncateText(course.instructor.name, 20)}
+                  </p>
                   <p className="text-xs text-gray-500 dark:text-gray-400">Instructor</p>
                 </div>
               </div>
@@ -300,8 +372,12 @@ export default function CourseCard({
 
             <div className="flex items-center space-x-2">
               <div className="text-right">
-                <div className="text-xl font-bold text-gray-900 dark:text-white">{formatPrice(course.price)}</div>
-                {course.price > 0 && <div className="text-xs text-gray-500 dark:text-gray-400">One-time payment</div>}
+                <div className="text-xl font-bold text-gray-900 dark:text-white">
+                  {formatPrice(course.price)}
+                </div>
+                {course.price > 0 && (
+                  <div className="text-xs text-gray-500 dark:text-gray-400">One-time payment</div>
+                )}
               </div>
               <ChevronRight className="h-5 w-5 text-gray-400 group-hover:text-blue-500 transition-colors" />
             </div>
@@ -310,11 +386,16 @@ export default function CourseCard({
           {showProgress && isEnrolled && (
             <div className="mt-4">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Your progress</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                  Your progress
+                </span>
                 <span className="text-sm font-bold text-gray-900 dark:text-white">{progress}%</span>
               </div>
               <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-green-500 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+                <div
+                  className="h-full bg-green-500 rounded-full transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
               </div>
             </div>
           )}
@@ -325,7 +406,13 @@ export default function CourseCard({
 }
 
 // Detailed Variant
-function DetailedCourseCard({ course, className }: { course: CourseCardProps['course']; className?: string }) {
+function DetailedCourseCard({
+  course,
+  className,
+}: {
+  course: CourseCardProps["course"];
+  className?: string;
+}) {
   // Reuse helpers from parent
   const formatDuration = (totalDuration?: number) => {
     if (!totalDuration) return "0m";
@@ -334,15 +421,24 @@ function DetailedCourseCard({ course, className }: { course: CourseCardProps['co
     return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
   };
 
-  const formatEnrolledStudents = (enrolledStudents?: number | null) => (enrolledStudents || 0).toLocaleString();
+  const formatEnrolledStudents = (enrolledStudents?: number | null) =>
+    (enrolledStudents || 0).toLocaleString();
   const formatRating = (rating?: number | null) => rating?.toFixed(1) || "0.0";
 
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-2xl border dark:border-gray-800 overflow-hidden shadow-xl ${className}`}>
+    <div
+      className={`bg-white dark:bg-gray-900 rounded-2xl border dark:border-gray-800 overflow-hidden shadow-xl ${className}`}
+    >
       <div className="md:flex">
         <div className="md:w-2/5 relative">
           <div className="relative h-64 md:h-full">
-            <Image src={course.thumbnail} alt={course.title} fill className="object-cover" sizes="(max-width: 768px) 100vw, 40vw" />
+            <Image
+              src={course.thumbnail}
+              alt={course.title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 40vw"
+            />
             <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
             {course.price === 0 && (
               <div className="absolute top-4 right-4">
@@ -356,33 +452,51 @@ function DetailedCourseCard({ course, className }: { course: CourseCardProps['co
           <div className="flex items-start justify-between mb-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <Badge variant="outline" className="px-3 py-1">{course.category}</Badge>
-                {course.level && <Badge variant="outline" className="px-3 py-1">{course.level}</Badge>}
+                <Badge variant="outline" className="px-3 py-1">
+                  {course.category}
+                </Badge>
+                {course.level && (
+                  <Badge variant="outline" className="px-3 py-1">
+                    {course.level}
+                  </Badge>
+                )}
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{course.title}</h2>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                {course.title}
+              </h2>
             </div>
             <div className="text-3xl font-bold text-gray-900 dark:text-white">
               {course.price === 0 ? "Free" : `$${course.price.toFixed(2)}`}
             </div>
           </div>
 
-          <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">{course.description}</p>
+          <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+            {course.description}
+          </p>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{course.totalLessons || 0}</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {course.totalLessons || 0}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Lessons</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{formatDuration(course.totalDuration)}</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {formatDuration(course.totalDuration)}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Duration</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{formatRating(course.averageRating)}</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {formatRating(course.averageRating)}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Rating</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-gray-900 dark:text-white">{formatEnrolledStudents(course.enrolledStudents)}</div>
+              <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                {formatEnrolledStudents(course.enrolledStudents)}
+              </div>
               <div className="text-sm text-gray-500 dark:text-gray-400">Students</div>
             </div>
           </div>
@@ -392,21 +506,31 @@ function DetailedCourseCard({ course, className }: { course: CourseCardProps['co
               <div className="flex items-center">
                 <div className="h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3 overflow-hidden">
                   {course.instructor.image ? (
-                    <Image src={course.instructor.image} alt={course.instructor.name} width={40} height={40} className="rounded-full object-cover" />
+                    <Image
+                      src={course.instructor.image}
+                      alt={course.instructor.name}
+                      width={40}
+                      height={40}
+                      className="rounded-full object-cover"
+                    />
                   ) : (
                     <User className="h-5 w-5 text-gray-500 dark:text-gray-400" />
                   )}
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white">{course.instructor.name}</p>
+                  <p className="font-medium text-gray-900 dark:text-white">
+                    {course.instructor.name}
+                  </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">Course Instructor</p>
                 </div>
               </div>
             )}
-            
+
             <div className="flex space-x-3">
               <Link href={`/courses/${course.id}`}>
-                <Button variant="outline" size="lg">View Details</Button>
+                <Button variant="outline" size="lg">
+                  View Details
+                </Button>
               </Link>
               <Link href={`/courses/${course.id}/enroll`}>
                 <Button size="lg">Enroll Now</Button>

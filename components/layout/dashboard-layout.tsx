@@ -2,11 +2,30 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X, Home, BookOpen, Users, BarChart3, Settings, LogOut, Sun, Moon, Laptop } from "lucide-react";
+import {
+  Menu,
+  X,
+  Home,
+  BookOpen,
+  Users,
+  BarChart3,
+  Settings,
+  LogOut,
+  Sun,
+  Moon,
+  Laptop,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -22,7 +41,11 @@ const roleNav = {
     { name: "Dashboard", href: "/instructor", icon: Home },
     { name: "My Courses", href: "/instructor/courses", icon: BookOpen },
     { name: "Analytics", href: "/instructor/analytics", icon: BarChart3 },
-    { name: "Create Course", href: "/instructor/courses/create", icon: Settings },
+    {
+      name: "Create Course",
+      href: "/instructor/courses/create",
+      icon: Settings,
+    },
     { name: "Profile", href: "/profile", icon: Users },
   ],
   ADMIN: [
@@ -67,7 +90,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setTheme(theme === "dark" ? "light" : theme === "light" ? "system" : "dark")}
+              onClick={() =>
+                setTheme(theme === "dark" ? "light" : theme === "light" ? "system" : "dark")
+              }
             >
               <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -123,9 +148,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   key={item.name}
                   href={item.href}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                    isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-muted"
+                    isActive ? "bg-primary text-primary-foreground" : "hover:bg-muted"
                   }`}
                   onClick={() => setSidebarOpen(false)}
                 >
@@ -138,9 +161,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 overflow-y-auto">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto">{children}</main>
       </div>
 
       {/* Footer */}

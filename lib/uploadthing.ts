@@ -1,3 +1,4 @@
+// lib/uploadthing.ts
 import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -5,350 +6,194 @@ import { z } from "zod";
 
 const f = createUploadthing();
 
-// Helper to get user ID from session
+// Helper to get authenticated user
 const getUser = async () => {
   const session = await getServerSession(authOptions);
   return session?.user;
 };
 
-// IMPORTANT: UploadThing only allows specific file size values
-// Allowed values: "1B", "1KB", "1MB", "1GB", "2B", "2KB", "2MB", "2GB", 
-// "4B", "4KB", "4MB", "4GB", "8B", "8KB", "8MB", "8GB", "16B", "16KB", 
-// "16MB", "16GB", "32B", "32KB", "32MB", "32GB", "64B", "64KB", "64MB", 
-// "64GB", "128B", "128KB", "128MB", "128GB", "256B", "256KB", "256MB", 
-// "256GB", "512B", "512KB", "512MB", "512GB"
-
-// File size limits - using UploadThing's allowed values
+// File size limits (using UploadThing allowed values)
 const FILE_SIZE = {
-  // For images
-  SMALL: "4MB" as const, // Use 4MB instead of arbitrary 4MB
-  MEDIUM: "8MB" as const, // For slightly larger images
-  LARGE: "16MB" as const, // For very high quality images
-  
-  // For videos - use allowed values
-  VIDEO_SMALL: "64MB" as const,  // Use 64MB instead of 100MB
-  VIDEO_MEDIUM: "128MB" as const, // For medium videos
-  VIDEO_LARGE: "256MB" as const, // For larger videos
-  
-  // For documents
-  PDF: "16MB" as const, // Use 16MB instead of 10MB
-  DOCUMENT: "8MB" as const, // Use 8MB instead of 5MB
-  
-  // For zip files
-  ZIP: "64MB" as const, // Use 64MB instead of 50MB
+  IMAGE: "4MB" as const, // For thumbnails & banners
+  VIDEO: "64MB" as const, // For lesson videos
+  PDF: "16MB" as const,
+  DOCUMENT: "8MB" as const,
+  ZIP: "64MB" as const,
 };
 
-// Metadata schemas
-const imageMetadataSchema = z.object({
-  courseId: z.string().optional(),
-  lessonId: z.string().optional(),
-  type: z.enum(["thumbnail", "banner", "avatar", "content"]).default("content"),
-}).optional();
+// Optional metadata for images (banner, thumbnail)
+const imageMetadataSchema = z
+  .object({
+    courseId: z.string().optional(),
+    type: z.enum(["thumbnail", "banner"]).default("thumbnail"),
+  })
+  .optional();
 
+// Required metadata for videos
 const videoMetadataSchema = z.object({
   courseId: z.string(),
   lessonId: z.string(),
-  duration: z.number().optional(),
 });
 
-const documentMetadataSchema = z.object({
-  courseId: z.string(),
-  lessonId: z.string().optional(),
-  type: z.enum(["pdf", "doc", "ppt", "assignment"]),
-});
-
+// Required metadata for assignment submissions
 const assignmentMetadataSchema = z.object({
   assignmentId: z.string(),
   courseId: z.string(),
   lessonId: z.string(),
 });
 
-// Our FileRouter for the app
 export const ourFileRouter = {
-  // Course image uploader
+  // 1. Course images (banner & thumbnail) — used in course creation
   courseImageUploader: f({
     image: {
-      maxFileSize: FILE_SIZE.SMALL, // 4MB
+      maxFileSize: FILE_SIZE.IMAGE,
       maxFileCount: 1,
     },
   })
-    .input(z.object({ metadata: imageMetadataSchema }))
+    .input(z.object({ metadata: imageMetadataSchema }).optional())
     .middleware(async ({ input }) => {
       const user = await getUser();
       if (!user) throw new Error("Unauthorized");
-      
+
       return {
         userId: user.id,
-        courseId: input.metadata?.courseId,
-        type: input.metadata?.type || "content",
+        courseId: input?.metadata?.courseId,
+        type: input?.metadata?.type || "thumbnail",
       };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Course image uploaded:", { metadata, file });
-      
+      console.log("Course image uploaded:", file.ufsUrl, metadata);
+
       return {
+        url: file.ufsUrl,
         uploadedBy: metadata.userId,
         courseId: metadata.courseId,
-        imageType: metadata.type,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
+        type: metadata.type,
       };
     }),
 
-  // High quality image uploader (for banners, etc.)
-  highQualityImageUploader: f({
-    image: {
-      maxFileSize: FILE_SIZE.LARGE, // 16MB
-      maxFileCount: 1,
-    },
-  })
-    .input(z.object({ metadata: imageMetadataSchema }))
-    .middleware(async ({ input }) => {
-      const user = await getUser();
-      if (!user) throw new Error("Unauthorized");
-      
-      return {
-        userId: user.id,
-        courseId: input.metadata?.courseId,
-        type: input.metadata?.type || "content",
-      };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("High quality image uploaded:", { metadata, file });
-      
-      return {
-        uploadedBy: metadata.userId,
-        courseId: metadata.courseId,
-        imageType: metadata.type,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-      };
-    }),
-
-  // Lesson video upload - using 64MB max
+  // 2. Lesson videos — used when adding video lessons
   lessonVideoUploader: f({
     video: {
-      maxFileSize: FILE_SIZE.VIDEO_SMALL, // 64MB
+      maxFileSize: FILE_SIZE.VIDEO,
       maxFileCount: 1,
     },
   })
-    .input(z.object({ metadata: videoMetadataSchema }))
+    .input(z.object({ metadata: videoMetadataSchema }).optional())
     .middleware(async ({ input }) => {
       const user = await getUser();
       if (!user) throw new Error("Unauthorized");
-      
+
       return {
         userId: user.id,
-        courseId: input.metadata.courseId,
-        lessonId: input.metadata.lessonId,
-        duration: input.metadata.duration,
+        courseId: input?.metadata.courseId,
+        lessonId: input?.metadata.lessonId,
       };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Lesson video uploaded:", { metadata, file });
-      
+      console.log("Lesson video uploaded:", file.ufsUrl);
+
       return {
+        url: file.ufsUrl,
         uploadedBy: metadata.userId,
         courseId: metadata.courseId,
         lessonId: metadata.lessonId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        duration: metadata.duration,
       };
     }),
 
-  // Large video upload - 128MB for bigger videos
-  largeVideoUploader: f({
-    video: {
-      maxFileSize: FILE_SIZE.VIDEO_MEDIUM, // 128MB
-      maxFileCount: 1,
-    },
-  })
-    .input(z.object({ metadata: videoMetadataSchema }))
-    .middleware(async ({ input }) => {
-      const user = await getUser();
-      if (!user) throw new Error("Unauthorized");
-      
-      return {
-        userId: user.id,
-        courseId: input.metadata.courseId,
-        lessonId: input.metadata.lessonId,
-        duration: input.metadata.duration,
-      };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Large video uploaded:", { metadata, file });
-      
-      return {
-        uploadedBy: metadata.userId,
-        courseId: metadata.courseId,
-        lessonId: metadata.lessonId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        duration: metadata.duration,
-      };
-    }),
-
-  // Course materials/document upload
-  courseMaterialUploader: f({
-    pdf: {
-      maxFileSize: FILE_SIZE.PDF, // 16MB
-      maxFileCount: 5,
-    },
-    "application/msword": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-      maxFileCount: 5,
-    },
+  // 3. Student assignment submission
+  assignmentUploader: f({
+    pdf: { maxFileSize: FILE_SIZE.PDF },
+    "application/msword": { maxFileSize: FILE_SIZE.DOCUMENT },
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-      maxFileCount: 5,
+      maxFileSize: FILE_SIZE.DOCUMENT,
     },
-    "application/vnd.ms-powerpoint": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-      maxFileCount: 5,
+    "application/zip": { maxFileSize: FILE_SIZE.ZIP },
+  })
+    .input(z.object({ metadata: assignmentMetadataSchema }).optional())
+    .middleware(async ({ input }) => {
+      const user = await getUser();
+      if (!user) throw new Error("Unauthorized");
+
+      return {
+        userId: user.id,
+        assignmentId: input?.metadata?.assignmentId,
+        courseId: input?.metadata?.courseId,
+        lessonId: input?.metadata?.lessonId,
+      };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      console.log("Assignment submitted:", file.ufsUrl);
+
+      return {
+        url: file.ufsUrl,
+        uploadedBy: metadata.userId,
+        assignmentId: metadata.assignmentId,
+        courseId: metadata.courseId,
+        lessonId: metadata.lessonId,
+      };
+    }),
+
+  // Add this route BEFORE profilePictureUploader
+  courseMaterialUploader: f({
+    pdf: { maxFileSize: FILE_SIZE.PDF },
+    "application/msword": { maxFileSize: FILE_SIZE.DOCUMENT },
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
+      maxFileSize: FILE_SIZE.DOCUMENT,
     },
     "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-      maxFileCount: 5,
+      maxFileSize: FILE_SIZE.DOCUMENT,
     },
+    "application/zip": { maxFileSize: FILE_SIZE.ZIP },
   })
-    .input(z.object({ metadata: documentMetadataSchema }))
+    .input(
+      z
+        .object({
+          metadata: z
+            .object({
+              courseId: z.string(),
+              lessonId: z.string().optional(),
+            })
+            .optional(),
+        })
+        .optional(),
+    )
     .middleware(async ({ input }) => {
       const user = await getUser();
       if (!user) throw new Error("Unauthorized");
-      
+
       return {
         userId: user.id,
-        courseId: input.metadata.courseId,
-        lessonId: input.metadata.lessonId,
-        type: input.metadata.type,
+        courseId: input?.metadata?.courseId,
+        lessonId: input?.metadata?.lessonId,
       };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Course material uploaded:", { metadata, file });
-      
+      console.log("Course material uploaded:", file.ufsUrl);
       return {
+        url: file.ufsUrl,
         uploadedBy: metadata.userId,
         courseId: metadata.courseId,
-        lessonId: metadata.lessonId,
-        materialType: metadata.type,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        fileType: file.type,
       };
     }),
 
-  // Profile picture upload
   profilePictureUploader: f({
     image: {
-      maxFileSize: FILE_SIZE.SMALL, // 4MB
+      maxFileSize: "4MB",
       maxFileCount: 1,
     },
   })
     .middleware(async () => {
       const user = await getUser();
       if (!user) throw new Error("Unauthorized");
-      
-      return {
-        userId: user.id,
-      };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Profile picture uploaded:", { metadata, file });
-      
-      return {
-        userId: metadata.userId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        uploadedAt: new Date().toISOString(),
-      };
-    }),
 
-  // Assignment submission upload
-  assignmentUploader: f({
-    pdf: {
-      maxFileSize: FILE_SIZE.PDF, // 16MB
-    },
-    "application/msword": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-    },
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
-      maxFileSize: FILE_SIZE.DOCUMENT, // 8MB
-    },
-    "application/zip": {
-      maxFileSize: FILE_SIZE.ZIP, // 64MB
-    },
-  })
-    .input(z.object({ metadata: assignmentMetadataSchema }))
-    .middleware(async ({ input }) => {
-      const user = await getUser();
-      if (!user) throw new Error("Unauthorized");
-      
-      return {
-        userId: user.id,
-        assignmentId: input.metadata.assignmentId,
-        courseId: input.metadata.courseId,
-        lessonId: input.metadata.lessonId,
-        submittedAt: new Date().toISOString(),
-      };
+      return { userId: user.id };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      console.log("Assignment submitted:", { metadata, file });
-      
-      return {
-        userId: metadata.userId,
-        assignmentId: metadata.assignmentId,
-        courseId: metadata.courseId,
-        lessonId: metadata.lessonId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        fileType: file.type,
-        submittedAt: metadata.submittedAt,
-      };
-    }),
+      console.log("Profile picture uploaded:", file.ufsUrl);
 
-  // General file uploader for any file type
-  generalUploader: f({
-    blob: {
-      maxFileSize: FILE_SIZE.ZIP, // 64MB
-      maxFileCount: 10,
-    },
-  })
-    .input(z.object({
-      metadata: z.object({
-        category: z.string().optional(),
-        tags: z.array(z.string()).optional(),
-      }).optional(),
-    }))
-    .middleware(async ({ input }) => {
-      const user = await getUser();
-      if (!user) throw new Error("Unauthorized");
-      
-      return {
-        userId: user.id,
-        category: input.metadata?.category,
-        tags: input.metadata?.tags,
-      };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      console.log("General file uploaded:", { metadata, file });
-      
-      return {
-        userId: metadata.userId,
-        fileName: file.name,
-        fileSize: file.size,
-        fileUrl: file.url,
-        fileType: file.type,
-        category: metadata.category,
-        tags: metadata.tags,
-      };
+      // Optional: Save to user record via API route
+      return { url: file.ufsUrl };
     }),
 } satisfies FileRouter;
 

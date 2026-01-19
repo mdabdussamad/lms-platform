@@ -3,19 +3,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  User, 
-  Award, 
-  Users, 
-  BookOpen, 
-  Star, 
-  Globe, 
+import {
+  User,
+  Award,
+  Users,
+  BookOpen,
+  Star,
+  Globe,
   Mail,
   Linkedin,
   Twitter,
   Github,
   Calendar,
-  GraduationCap
+  GraduationCap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -76,7 +76,7 @@ export default function InstructorCard({
   const getInitials = (name: string) => {
     return name
       .split(" ")
-      .map(word => word[0])
+      .map((word) => word[0])
       .join("")
       .toUpperCase()
       .slice(0, 2);
@@ -85,15 +85,15 @@ export default function InstructorCard({
   const formatDate = (dateString?: string) => {
     if (!dateString) return "";
     const date = new Date(dateString);
-    return new Intl.DateTimeFormat('en-US', {
-      month: 'long',
-      year: 'numeric'
+    return new Intl.DateTimeFormat("en-US", {
+      month: "long",
+      year: "numeric",
     }).format(date);
   };
 
   const SocialIcon = ({ platform, url }: { platform: string; url?: string }) => {
     if (!url) return null;
-    
+
     const icons: Record<string, React.ReactNode> = {
       linkedin: <Linkedin className="h-4 w-4" />,
       twitter: <Twitter className="h-4 w-4" />,
@@ -119,7 +119,9 @@ export default function InstructorCard({
   // Compact variant
   if (compact) {
     return (
-      <div className={`bg-white dark:bg-gray-900 rounded-lg border dark:border-gray-800 p-4 ${className}`}>
+      <div
+        className={`bg-white dark:bg-gray-900 rounded-lg border dark:border-gray-800 p-4 ${className}`}
+      >
         <div className="flex items-center space-x-3">
           {/* Avatar */}
           <Avatar className="h-12 w-12">
@@ -144,9 +146,7 @@ export default function InstructorCard({
             {instructor.rating && (
               <div className="flex items-center mt-1">
                 <Star className="h-3 w-3 text-yellow-500 fill-current" />
-                <span className="text-xs font-medium ml-1">
-                  {instructor.rating.toFixed(1)}
-                </span>
+                <span className="text-xs font-medium ml-1">{instructor.rating.toFixed(1)}</span>
                 {instructor.totalReviews && (
                   <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
                     ({instructor.totalReviews})
@@ -169,7 +169,9 @@ export default function InstructorCard({
 
   // Default variant
   return (
-    <div className={`bg-white dark:bg-gray-900 rounded-xl border dark:border-gray-800 overflow-hidden ${className}`}>
+    <div
+      className={`bg-white dark:bg-gray-900 rounded-xl border dark:border-gray-800 overflow-hidden ${className}`}
+    >
       {/* Header */}
       <div className="bg-linear-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 p-6">
         <div className="flex items-center space-x-4">
@@ -188,17 +190,13 @@ export default function InstructorCard({
                 {instructor.name}
               </h2>
             </Link>
-            
+
             {instructor.title && (
-              <p className="text-lg text-gray-700 dark:text-gray-300 mt-1">
-                {instructor.title}
-              </p>
+              <p className="text-lg text-gray-700 dark:text-gray-300 mt-1">{instructor.title}</p>
             )}
-            
+
             {instructor.company && (
-              <p className="text-gray-600 dark:text-gray-400">
-                {instructor.company}
-              </p>
+              <p className="text-gray-600 dark:text-gray-400">{instructor.company}</p>
             )}
 
             {/* Stats */}
@@ -218,9 +216,7 @@ export default function InstructorCard({
               {instructor.totalStudents !== undefined && (
                 <div className="flex items-center">
                   <Users className="h-4 w-4 text-blue-500" />
-                  <span className="ml-1">
-                    {instructor.totalStudents.toLocaleString()} students
-                  </span>
+                  <span className="ml-1">{instructor.totalStudents.toLocaleString()} students</span>
                 </div>
               )}
 
@@ -248,21 +244,15 @@ export default function InstructorCard({
         {/* Bio */}
         {instructor.bio && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-              About
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-              {instructor.bio}
-            </p>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">About</h3>
+            <p className="text-gray-600 dark:text-gray-300 leading-relaxed">{instructor.bio}</p>
           </div>
         )}
 
         {/* Expertise */}
         {instructor.expertise && instructor.expertise.length > 0 && (
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-              Expertise
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Expertise</h3>
             <div className="flex flex-wrap gap-2">
               {instructor.expertise.map((skill, index) => (
                 <Badge key={index} variant="secondary" className="px-3 py-1">
@@ -300,9 +290,11 @@ export default function InstructorCard({
 
           {instructor.isActive !== undefined && (
             <div className="flex items-center">
-              <div className={`h-2 w-2 rounded-full mr-3 ${instructor.isActive ? 'bg-green-500' : 'bg-gray-400'}`} />
+              <div
+                className={`h-2 w-2 rounded-full mr-3 ${instructor.isActive ? "bg-green-500" : "bg-gray-400"}`}
+              />
               <span className="text-gray-600 dark:text-gray-400">
-                {instructor.isActive ? 'Active' : 'Inactive'}
+                {instructor.isActive ? "Active" : "Inactive"}
               </span>
             </div>
           )}
@@ -311,9 +303,7 @@ export default function InstructorCard({
         {/* Social Links */}
         {instructor.socialLinks && (
           <div className="pt-4 border-t dark:border-gray-800">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-              Connect
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Connect</h3>
             <div className="flex space-x-2">
               <SocialIcon platform="linkedin" url={instructor.socialLinks.linkedin} />
               <SocialIcon platform="twitter" url={instructor.socialLinks.twitter} />
@@ -330,13 +320,11 @@ export default function InstructorCard({
               View Full Profile
             </Button>
           </Link>
-          
+
           <Link href={`/courses?instructor=${instructor.id}`} className="flex-1">
-            <Button className="w-full">
-              View Courses
-            </Button>
+            <Button className="w-full">View Courses</Button>
           </Link>
-          
+
           {showContact && (
             <Button variant="ghost" className="flex-1">
               <Mail className="h-4 w-4 mr-2" />

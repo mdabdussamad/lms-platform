@@ -6,7 +6,7 @@ export interface Course {
   thumbnail: string;
   price: number;
   category: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
+  level: "beginner" | "intermediate" | "advanced";
   language: string;
   published: boolean;
   featured?: boolean;
@@ -19,7 +19,7 @@ export interface Course {
   objectives?: string[];
   certificate?: boolean;
   archived?: boolean;
-  
+
   // Instructor information
   instructorId: string;
   instructor?: {
@@ -28,12 +28,12 @@ export interface Course {
     image?: string | null;
     bio?: string | null;
   };
-  
+
   // Course content
   lessons?: Lesson[];
   enrollments?: Enrollment[];
   reviews?: Review[];
-  
+
   // Timestamps
   createdAt?: Date | string;
   updatedAt?: Date | string;
@@ -124,8 +124,8 @@ export interface CourseFilters {
 }
 
 export interface CourseSortOptions {
-  field: 'createdAt' | 'price' | 'averageRating' | 'enrolledStudents' | 'totalDuration';
-  order: 'asc' | 'desc';
+  field: "createdAt" | "price" | "averageRating" | "enrolledStudents" | "totalDuration";
+  order: "asc" | "desc";
 }
 
 // Course creation/update types
@@ -135,7 +135,7 @@ export interface CourseInput {
   price: number;
   category: string;
   thumbnail: string;
-  level: 'beginner' | 'intermediate' | 'advanced';
+  level: "beginner" | "intermediate" | "advanced";
   language?: string;
   prerequisites?: string[];
   objectives?: string[];

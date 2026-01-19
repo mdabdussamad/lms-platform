@@ -4,17 +4,17 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  Star, 
-  Users, 
-  Clock, 
-  BookOpen, 
-  Award, 
-  Globe, 
+import {
+  Star,
+  Users,
+  Clock,
+  BookOpen,
+  Award,
+  Globe,
   ChevronRight,
   Share2,
   Bookmark,
-  PlayCircle
+  PlayCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -83,11 +83,11 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
           url: window.location.href,
         });
       } catch (error) {
-        console.error('Error sharing:', error);
+        console.error("Error sharing:", error);
       }
     } else {
       navigator.clipboard.writeText(window.location.href);
-      alert('Link copied to clipboard!');
+      alert("Link copied to clipboard!");
     }
   };
 
@@ -115,19 +115,31 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
               <Badge variant="secondary" className="px-3 py-1">
                 {course.category}
               </Badge>
-              <Badge 
-                variant={course.level === 'beginner' ? 'default' : course.level === 'intermediate' ? 'secondary' : 'destructive'}
+              <Badge
+                variant={
+                  course.level === "beginner"
+                    ? "default"
+                    : course.level === "intermediate"
+                      ? "secondary"
+                      : "destructive"
+                }
                 className="px-3 py-1"
               >
                 {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
               </Badge>
               {course.price === 0 && (
-                <Badge variant="outline" className="px-3 py-1 bg-green-50 text-green-700 border-green-200">
+                <Badge
+                  variant="outline"
+                  className="px-3 py-1 bg-green-50 text-green-700 border-green-200"
+                >
                   Free
                 </Badge>
               )}
               {course.featured && (
-                <Badge variant="outline" className="px-3 py-1 bg-yellow-50 text-yellow-700 border-yellow-200">
+                <Badge
+                  variant="outline"
+                  className="px-3 py-1 bg-yellow-50 text-yellow-700 border-yellow-200"
+                >
                   Featured
                 </Badge>
               )}
@@ -163,9 +175,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
                     {course.enrolledStudents.toLocaleString()}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Students
-                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Students</p>
                 </div>
               </div>
 
@@ -175,9 +185,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
                     {formatDuration(course.totalDuration)}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Duration
-                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Duration</p>
                 </div>
               </div>
 
@@ -187,9 +195,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                   <p className="text-2xl font-bold text-gray-900 dark:text-white">
                     {course.totalLessons}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Lessons
-                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Lessons</p>
                 </div>
               </div>
             </div>
@@ -237,7 +243,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                   alt={course.title}
                   fill
                   className={`object-cover transition-opacity duration-300 ${
-                    isImageLoading ? 'opacity-0' : 'opacity-100'
+                    isImageLoading ? "opacity-0" : "opacity-100"
                   }`}
                   onLoadingComplete={() => setIsImageLoading(false)}
                   priority
@@ -259,9 +265,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                     {formatPrice(course.price)}
                   </p>
                   {course.price > 0 && (
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      One-time payment
-                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">One-time payment</p>
                   )}
                 </div>
                 <div className="flex items-center space-x-2">
@@ -271,11 +275,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                     onClick={() => setIsBookmarked(!isBookmarked)}
                     className="rounded-full"
                   >
-                    <Bookmark
-                      className={`h-5 w-5 ${
-                        isBookmarked ? 'fill-current' : ''
-                      }`}
-                    />
+                    <Bookmark className={`h-5 w-5 ${isBookmarked ? "fill-current" : ""}`} />
                   </Button>
                   <Button
                     variant="outline"
@@ -306,11 +306,7 @@ export default function CourseHeader({ course, isLoading }: CourseHeaderProps) {
                 </Button>
 
                 {!course.isEnrolled && course.price > 0 && (
-                  <Button
-                    variant="outline"
-                    className="w-full py-6 text-lg font-semibold"
-                    size="lg"
-                  >
+                  <Button variant="outline" className="w-full py-6 text-lg font-semibold" size="lg">
                     Add to Wishlist
                   </Button>
                 )}
@@ -347,10 +343,10 @@ function CourseHeaderSkeleton() {
               <Skeleton className="h-6 w-20" />
               <Skeleton className="h-6 w-24" />
             </div>
-            
+
             <Skeleton className="h-12 w-3/4" />
             <Skeleton className="h-24 w-full" />
-            
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 py-4">
               {[...Array(4)].map((_, i) => (
                 <div key={i} className="space-y-2">

@@ -3,7 +3,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface Notification {
   id: string;
-  type: 'success' | 'error' | 'warning' | 'info';
+  type: "success" | "error" | "warning" | "info";
   message: string;
   duration?: number;
 }
@@ -20,7 +20,7 @@ interface UIState {
   notifications: Notification[];
   modals: Modal[];
   sidebarOpen: boolean;
-  theme: 'light' | 'dark' | 'system';
+  theme: "light" | "dark" | "system";
   currentPage: string;
 }
 
@@ -30,8 +30,8 @@ const initialState: UIState = {
   notifications: [],
   modals: [],
   sidebarOpen: false,
-  theme: 'light',
-  currentPage: '/',
+  theme: "light",
+  currentPage: "/",
 };
 
 const uiSlice = createSlice({
@@ -39,7 +39,7 @@ const uiSlice = createSlice({
   initialState,
   reducers: {
     setLoading: (state, action: PayloadAction<boolean | { isLoading: boolean; text?: string }>) => {
-      if (typeof action.payload === 'boolean') {
+      if (typeof action.payload === "boolean") {
         state.isLoading = action.payload;
         state.loadingText = undefined;
       } else {
@@ -48,16 +48,16 @@ const uiSlice = createSlice({
       }
     },
 
-    addNotification: (state, action: PayloadAction<Omit<Notification, 'id'> | Notification>) => {
+    addNotification: (state, action: PayloadAction<Omit<Notification, "id"> | Notification>) => {
       const notification = {
         ...action.payload,
-        id: 'id' in action.payload ? action.payload.id : Date.now().toString(),
+        id: "id" in action.payload ? action.payload.id : Date.now().toString(),
       };
       state.notifications.push(notification);
     },
 
     removeNotification: (state, action: PayloadAction<string>) => {
-      state.notifications = state.notifications.filter(n => n.id !== action.payload);
+      state.notifications = state.notifications.filter((n) => n.id !== action.payload);
     },
 
     clearNotifications: (state) => {
@@ -65,7 +65,7 @@ const uiSlice = createSlice({
     },
 
     openModal: (state, action: PayloadAction<{ id: string; props?: any }>) => {
-      const existingModal = state.modals.find(m => m.id === action.payload.id);
+      const existingModal = state.modals.find((m) => m.id === action.payload.id);
       if (existingModal) {
         existingModal.isOpen = true;
         existingModal.props = action.payload.props;
@@ -79,7 +79,7 @@ const uiSlice = createSlice({
     },
 
     closeModal: (state, action: PayloadAction<string>) => {
-      const modal = state.modals.find(m => m.id === action.payload);
+      const modal = state.modals.find((m) => m.id === action.payload);
       if (modal) {
         modal.isOpen = false;
       }
@@ -93,11 +93,11 @@ const uiSlice = createSlice({
       state.sidebarOpen = action.payload;
     },
 
-    setTheme: (state, action: PayloadAction<'light' | 'dark' | 'system'>) => {
+    setTheme: (state, action: PayloadAction<"light" | "dark" | "system">) => {
       state.theme = action.payload;
       // You might want to also update localStorage or cookies here
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('theme', action.payload);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("theme", action.payload);
       }
     },
 
@@ -112,28 +112,28 @@ const uiSlice = createSlice({
 // Helper actions (these can be used as thunks or in components)
 export const showSuccess = (message: string, duration?: number) =>
   uiSlice.actions.addNotification({
-    type: 'success',
+    type: "success",
     message,
     duration,
   });
 
 export const showError = (message: string, duration?: number) =>
   uiSlice.actions.addNotification({
-    type: 'error',
+    type: "error",
     message,
     duration,
   });
 
 export const showWarning = (message: string, duration?: number) =>
   uiSlice.actions.addNotification({
-    type: 'warning',
+    type: "warning",
     message,
     duration,
   });
 
 export const showInfo = (message: string, duration?: number) =>
   uiSlice.actions.addNotification({
-    type: 'info',
+    type: "info",
     message,
     duration,
   });

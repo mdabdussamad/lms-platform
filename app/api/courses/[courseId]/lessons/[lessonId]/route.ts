@@ -5,32 +5,34 @@ import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { lessonSchema, validateRequest, LessonInput } from "@/lib/validation";
 import logger from "@/lib/logger";
+import { z } from "zod";
 
-// GET /api/courses/[courseId]/lessons/[lessonId] - Get single lesson
+// ── GET: Fetch single lesson with navigation & progress ───────────────────────
 export async function GET(
   request: NextRequest,
-  { params }: { params: { courseId: string; lessonId: string } }
+  { params }: { params: Promise<{ courseId: string; lessonId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
-    const { courseId, lessonId } = params;
 
-    // Check if course exists
+    const { courseId, lessonId } = await params;
+
+    if (!courseId || !lessonId) {
+      return NextResponse.json({ error: "Course ID and Lesson ID are required" }, { status: 400 });
+    }
+
     const course = await prisma.course.findUnique({
       where: { id: courseId },
       select: { id: true, published: true, instructorId: true },
     });
 
     if (!course) {
-      return NextResponse.json(
-        { error: "Course not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
-    // Check if user is enrolled or is instructor/admin
+    // Authorization: Admin, Instructor (owner), or Enrolled Student
     let canAccess = false;
-    
+
     if (session?.user?.id) {
       if (session.user.role === "ADMIN" || session.user.id === course.instructorId) {
         canAccess = true;
@@ -48,13 +50,10 @@ export async function GET(
     }
 
     if (!canAccess) {
-      return NextResponse.json(
-        { error: "Unauthorized to access this lesson" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Unauthorized to access this lesson" }, { status: 403 });
     }
 
-    // Build where clause
+    // Unpublished lessons visible only to owner/admin
     const whereClause: any = { id: lessonId, courseId };
     if (session?.user?.role !== "ADMIN" && session?.user?.id !== course.instructorId) {
       whereClause.published = true;
@@ -78,11 +77,7 @@ export async function GET(
             id: true,
             title: true,
             instructor: {
-              select: {
-                id: true,
-                name: true,
-                image: true,
-              },
+              select: { id: true, name: true, image: true },
             },
           },
         },
@@ -90,19 +85,19 @@ export async function GET(
     });
 
     if (!lesson) {
-      return NextResponse.json(
-        { error: "Lesson not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
     }
 
-    // Get previous and next lessons for navigation
+    // Navigation: previous/next lessons
     const [previousLesson, nextLesson] = await Promise.all([
       prisma.lesson.findFirst({
         where: {
           courseId,
           order: { lt: lesson.order },
-          published: session?.user?.role !== "ADMIN" && session?.user?.id !== course.instructorId ? true : undefined,
+          published:
+            session?.user?.role !== "ADMIN" && session?.user?.id !== course.instructorId
+              ? true
+              : undefined,
         },
         orderBy: { order: "desc" },
         select: { id: true, title: true, order: true },
@@ -111,16 +106,19 @@ export async function GET(
         where: {
           courseId,
           order: { gt: lesson.order },
-          published: session?.user?.role !== "ADMIN" && session?.user?.id !== course.instructorId ? true : undefined,
+          published:
+            session?.user?.role !== "ADMIN" && session?.user?.id !== course.instructorId
+              ? true
+              : undefined,
         },
         orderBy: { order: "asc" },
         select: { id: true, title: true, order: true },
       }),
     ]);
 
-    // Get user progress if student
+    // Student progress
     let userProgress = null;
-    if (session?.user.role === "STUDENT") {
+    if (session?.user?.role === "STUDENT") {
       userProgress = await prisma.progress.findUnique({
         where: {
           userId_lessonId: {
@@ -139,55 +137,50 @@ export async function GET(
 
     return NextResponse.json({
       ...lesson,
-      navigation: {
-        previous: previousLesson,
-        next: nextLesson,
-      },
+      navigation: { previous: previousLesson, next: nextLesson },
       userProgress,
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error("Failed to fetch lesson:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch lesson" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch lesson" }, { status: 500 });
   }
 }
 
-// PUT /api/courses/[courseId]/lessons/[lessonId] - Update lesson
+// ── PUT: Update lesson (Instructor/Admin only) ───────────────────────────────
+const updateLessonSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters").optional(),
+  description: z.string().optional().nullable(),
+  videoUrl: z.string().url("Invalid video URL").optional().nullable(),
+  duration: z.number().int().min(0).optional(),
+  published: z.boolean().optional(),
+  // Add more fields if needed
+});
+
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { courseId: string; lessonId: string } }
+  { params }: { params: Promise<{ courseId: string; lessonId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
+
+    if (!session?.user?.id || (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN")) {
+      return NextResponse.json({ error: "Instructor or Admin role required" }, { status: 403 });
     }
 
-    if (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Instructor or Admin role required" },
-        { status: 403 }
-      );
+    const { courseId, lessonId } = await params;
+
+    if (!courseId || !lessonId) {
+      return NextResponse.json({ error: "Invalid IDs" }, { status: 400 });
     }
 
-    const { courseId, lessonId } = params;
-    
-    // Check course ownership
+    // Verify course ownership
     const course = await prisma.course.findUnique({
       where: { id: courseId },
+      select: { id: true, instructorId: true },
     });
 
     if (!course) {
-      return NextResponse.json(
-        { error: "Course not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
     if (course.instructorId !== session.user.id && session.user.role !== "ADMIN") {
@@ -197,22 +190,19 @@ export async function PUT(
       );
     }
 
-    // Check if lesson exists
+    // Verify lesson exists in course
     const existingLesson = await prisma.lesson.findUnique({
-      where: { id: lessonId, courseId },
+      where: { id: lessonId },
+      select: { courseId: true, duration: true },
     });
 
-    if (!existingLesson) {
-      return NextResponse.json(
-        { error: "Lesson not found" },
-        { status: 404 }
-      );
+    if (!existingLesson || existingLesson.courseId !== courseId) {
+      return NextResponse.json({ error: "Lesson not found in this course" }, { status: 404 });
     }
 
     const body = await request.json();
-    const validatedData = await validateRequest<LessonInput>(lessonSchema, body);
+    const validatedData = updateLessonSchema.parse(body);
 
-    // Update lesson
     const updatedLesson = await prisma.lesson.update({
       where: { id: lessonId },
       data: validatedData,
@@ -251,55 +241,44 @@ export async function PUT(
     });
   } catch (error: any) {
     logger.error("Lesson update error:", error);
-    
-    if (error.message?.startsWith("Validation failed:")) {
+
+    if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: error.message },
+        { error: "Validation failed", details: error.issues },
         { status: 400 }
       );
     }
-    
-    return NextResponse.json(
-      { error: "Failed to update lesson" },
-      { status: 500 }
-    );
+
+    return NextResponse.json({ error: "Failed to update lesson" }, { status: 500 });
   }
 }
 
-// DELETE /api/courses/[courseId]/lessons/[lessonId] - Delete lesson
+// ── DELETE: Remove lesson & reorder ────────────────────────────────────────
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { courseId: string; lessonId: string } }
+  { params }: { params: Promise<{ courseId: string; lessonId: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
-    if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
+
+    if (!session?.user?.id || (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN")) {
+      return NextResponse.json({ error: "Instructor or Admin role required" }, { status: 403 });
     }
 
-    if (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Instructor or Admin role required" },
-        { status: 403 }
-      );
+    const { courseId, lessonId } = await params;
+
+    if (!courseId || !lessonId) {
+      return NextResponse.json({ error: "Invalid IDs" }, { status: 400 });
     }
 
-    const { courseId, lessonId } = params;
-    
-    // Check course ownership
+    // Verify ownership
     const course = await prisma.course.findUnique({
       where: { id: courseId },
+      select: { id: true, instructorId: true },
     });
 
     if (!course) {
-      return NextResponse.json(
-        { error: "Course not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Course not found" }, { status: 404 });
     }
 
     if (course.instructorId !== session.user.id && session.user.role !== "ADMIN") {
@@ -309,30 +288,25 @@ export async function DELETE(
       );
     }
 
-    // Check if lesson exists
+    // Verify lesson exists
     const existingLesson = await prisma.lesson.findUnique({
       where: { id: lessonId, courseId },
     });
 
     if (!existingLesson) {
-      return NextResponse.json(
-        { error: "Lesson not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Lesson not found" }, { status: 404 });
     }
 
     // Delete lesson
-    await prisma.lesson.delete({
-      where: { id: lessonId },
-    });
+    await prisma.lesson.delete({ where: { id: lessonId } });
 
     // Reorder remaining lessons
     const remainingLessons = await prisma.lesson.findMany({
       where: { courseId },
       orderBy: { order: "asc" },
+      select: { id: true },
     });
 
-    // Update orders sequentially
     for (let i = 0; i < remainingLessons.length; i++) {
       await prisma.lesson.update({
         where: { id: remainingLessons[i].id },
@@ -355,13 +329,10 @@ export async function DELETE(
 
     return NextResponse.json({
       success: true,
-      message: "Lesson deleted successfully",
+      message: "Lesson deleted and remaining lessons reordered",
     });
-  } catch (error) {
+  } catch (error: any) {
     logger.error("Lesson deletion error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete lesson" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to delete lesson" }, { status: 500 });
   }
 }

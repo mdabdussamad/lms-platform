@@ -40,7 +40,7 @@ export const fetchUserEnrollments = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to fetch enrollments");
     }
-  }
+  },
 );
 
 // Fetch enrollment by course
@@ -55,7 +55,7 @@ export const fetchEnrollmentByCourse = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to fetch enrollment");
     }
-  }
+  },
 );
 
 // Create new enrollment
@@ -73,13 +73,16 @@ export const createEnrollment = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to create enrollment");
     }
-  }
+  },
 );
 
 // Update enrollment progress
 export const updateEnrollmentProgress = createAsyncThunk(
   "enrollments/updateProgress",
-  async ({ enrollmentId, progress }: { enrollmentId: string; progress: number }, { rejectWithValue }) => {
+  async (
+    { enrollmentId, progress }: { enrollmentId: string; progress: number },
+    { rejectWithValue },
+  ) => {
     try {
       const response = await fetch(`/api/enrollments/${enrollmentId}`, {
         method: "PUT",
@@ -91,7 +94,7 @@ export const updateEnrollmentProgress = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to update enrollment");
     }
-  }
+  },
 );
 
 const enrollmentsSlice = createSlice({
@@ -105,7 +108,7 @@ const enrollmentsSlice = createSlice({
       state.currentEnrollment = action.payload;
     },
     updateLocalProgress: (state, action: PayloadAction<{ courseId: string; progress: number }>) => {
-      const enrollment = state.enrollments.find(e => e.courseId === action.payload.courseId);
+      const enrollment = state.enrollments.find((e) => e.courseId === action.payload.courseId);
       if (enrollment) {
         enrollment.progress = action.payload.progress;
         if (action.payload.progress === 100) {
@@ -115,7 +118,7 @@ const enrollmentsSlice = createSlice({
       }
     },
     markLessonComplete: (state, action: PayloadAction<{ courseId: string; lessonId: string }>) => {
-      const enrollment = state.enrollments.find(e => e.courseId === action.payload.courseId);
+      const enrollment = state.enrollments.find((e) => e.courseId === action.payload.courseId);
       if (enrollment && !enrollment.completedLessons.includes(action.payload.lessonId)) {
         enrollment.completedLessons.push(action.payload.lessonId);
       }
@@ -173,7 +176,7 @@ const enrollmentsSlice = createSlice({
       })
       .addCase(updateEnrollmentProgress.fulfilled, (state, action) => {
         state.isLoading = false;
-        const index = state.enrollments.findIndex(e => e.id === action.payload.id);
+        const index = state.enrollments.findIndex((e) => e.id === action.payload.id);
         if (index !== -1) {
           state.enrollments[index] = action.payload;
         }

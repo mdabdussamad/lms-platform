@@ -1,47 +1,3 @@
-// // features/auth/authSlice.ts
-// import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-
-// interface User {
-//   id: string;
-//   name: string;
-//   email: string;
-//   role: string;
-//   image?: string;
-// }
-
-// interface AuthState {
-//   user: User | null;
-//   isAuthenticated: boolean;
-//   isLoading: boolean;
-// }
-
-// const initialState: AuthState = {
-//   user: null,
-//   isAuthenticated: false,
-//   isLoading: true,
-// };
-
-// const authSlice = createSlice({
-//   name: "auth",
-//   initialState,
-//   reducers: {
-//     setUser: (state, action: PayloadAction<User | null>) => {
-//       state.user = action.payload;
-//       state.isAuthenticated = !!action.payload;
-//     },
-//     setLoading: (state, action: PayloadAction<boolean>) => {
-//       state.isLoading = action.payload;
-//     },
-//     logout: (state) => {
-//       state.user = null;
-//       state.isAuthenticated = false;
-//     },
-//   },
-// });
-
-// export const { setUser, setLoading, logout } = authSlice.actions;
-// export default authSlice.reducer;
-
 // features/auth/authSlice.ts
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 
@@ -50,7 +6,7 @@ export interface User {
   name: string;
   email: string;
   image?: string;
-  role: 'STUDENT' | 'INSTRUCTOR' | 'ADMIN';
+  role: "STUDENT" | "INSTRUCTOR" | "ADMIN";
   isActive?: boolean;
   emailVerified?: boolean;
   createdAt?: string;
@@ -71,19 +27,15 @@ const initialState: AuthState = {
 };
 
 // Check authentication status
-export const checkAuth = createAsyncThunk(
-  "auth/checkAuth",
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await fetch("/api/auth/session");
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      const data = await response.json();
-      return data;
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to check authentication");
-    }
+export const checkAuth = createAsyncThunk("auth/checkAuth", async (_, { rejectWithValue }) => {
+  try {
+    const response = await fetch("/api/auth/session");
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    return await response.json();
+  } catch (error: any) {
+    return rejectWithValue(error.message || "Failed to check authentication");
   }
-);
+});
 
 // Login user
 export const login = createAsyncThunk(
@@ -100,24 +52,21 @@ export const login = createAsyncThunk(
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to login");
     }
-  }
+  },
 );
 
 // Logout user
-export const logout = createAsyncThunk(
-  "auth/logout",
-  async (_, { rejectWithValue }) => {
-    try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      return true;
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to logout");
-    }
+export const logout = createAsyncThunk("auth/logout", async (_, { rejectWithValue }) => {
+  try {
+    const response = await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    return true;
+  } catch (error: any) {
+    return rejectWithValue(error.message || "Failed to logout");
   }
-);
+});
 
 const authSlice = createSlice({
   name: "auth",

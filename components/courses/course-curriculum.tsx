@@ -2,16 +2,16 @@
 "use client";
 
 import { useState } from "react";
-import { 
-  ChevronDown, 
-  ChevronUp, 
-  Lock, 
-  PlayCircle, 
-  CheckCircle, 
+import {
+  ChevronDown,
+  ChevronUp,
+  Lock,
+  PlayCircle,
+  CheckCircle,
   Clock,
   FileText,
   Download,
-  BarChart
+  BarChart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -25,7 +25,7 @@ interface Lesson {
   order: number;
   isPreview: boolean;
   isCompleted?: boolean;
-  type: 'video' | 'article' | 'quiz' | 'assignment';
+  type: "video" | "article" | "quiz" | "assignment";
   resources?: Array<{
     id: string;
     title: string;
@@ -63,18 +63,18 @@ export default function CourseCurriculum({
   onLessonClick,
 }: CourseCurriculumProps) {
   const [sections, setSections] = useState<Section[]>(
-    initialSections.map(section => ({
+    initialSections.map((section) => ({
       ...section,
       isExpanded: section.id === initialSections[0]?.id,
-    }))
+    })),
   );
 
   const [expandedSections, setExpandedSections] = useState<Set<string>>(
-    new Set([initialSections[0]?.id])
+    new Set([initialSections[0]?.id]),
   );
 
   const toggleSection = (sectionId: string) => {
-    setExpandedSections(prev => {
+    setExpandedSections((prev) => {
       const next = new Set(prev);
       if (next.has(sectionId)) {
         next.delete(sectionId);
@@ -86,22 +86,22 @@ export default function CourseCurriculum({
   };
 
   const expandAllSections = () => {
-    setExpandedSections(new Set(sections.map(s => s.id)));
+    setExpandedSections(new Set(sections.map((s) => s.id)));
   };
 
   const collapseAllSections = () => {
     setExpandedSections(new Set());
   };
 
-  const getLessonIcon = (type: Lesson['type']) => {
+  const getLessonIcon = (type: Lesson["type"]) => {
     switch (type) {
-      case 'video':
+      case "video":
         return <PlayCircle className="h-5 w-5 text-blue-500" />;
-      case 'article':
+      case "article":
         return <FileText className="h-5 w-5 text-green-500" />;
-      case 'quiz':
+      case "quiz":
         return <BarChart className="h-5 w-5 text-purple-500" />;
-      case 'assignment':
+      case "assignment":
         return <Download className="h-5 w-5 text-orange-500" />;
       default:
         return <PlayCircle className="h-5 w-5 text-gray-500" />;
@@ -117,23 +117,20 @@ export default function CourseCurriculum({
     return `${mins}m`;
   };
 
-  const progressPercentage = totalLessons > 0 
-    ? Math.round((completedLessons / totalLessons) * 100)
-    : 0;
+  const progressPercentage =
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
   return (
     <div className="bg-white dark:bg-gray-900 rounded-xl border dark:border-gray-800 shadow-sm">
       <div className="p-6 border-b dark:border-gray-800">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
-              Course Curriculum
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Course Curriculum</h2>
             <p className="text-gray-600 dark:text-gray-400 mt-1">
               {totalLessons} lessons • {formatDuration(totalDuration)}
             </p>
           </div>
-          
+
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
               <div className="w-32">
@@ -143,22 +140,12 @@ export default function CourseCurriculum({
                 {progressPercentage}%
               </span>
             </div>
-            
+
             <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={expandAllSections}
-                className="text-sm"
-              >
+              <Button variant="outline" size="sm" onClick={expandAllSections} className="text-sm">
                 Expand All
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={collapseAllSections}
-                className="text-sm"
-              >
+              <Button variant="outline" size="sm" onClick={collapseAllSections} className="text-sm">
                 Collapse All
               </Button>
             </div>
@@ -199,7 +186,7 @@ export default function CourseCurriculum({
                 </span>
                 <span className="text-sm text-gray-500 dark:text-gray-400">
                   {formatDuration(
-                    section.lessons.reduce((sum, lesson) => sum + lesson.duration, 0)
+                    section.lessons.reduce((sum, lesson) => sum + lesson.duration, 0),
                   )}
                 </span>
               </div>
@@ -211,14 +198,14 @@ export default function CourseCurriculum({
                 <div className="space-y-3">
                   {section.lessons.map((lesson) => {
                     const canAccess = isEnrolled || lesson.isPreview;
-                    
+
                     return (
                       <div
                         key={lesson.id}
                         className={`group flex items-center justify-between p-4 rounded-lg border dark:border-gray-800 ${
                           canAccess
-                            ? 'hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer'
-                            : 'bg-gray-50 dark:bg-gray-800/50'
+                            ? "hover:bg-blue-50 dark:hover:bg-blue-900/20 cursor-pointer"
+                            : "bg-gray-50 dark:bg-gray-800/50"
                         } transition-colors`}
                         onClick={() => canAccess && onLessonClick?.(lesson.id)}
                       >
@@ -230,14 +217,16 @@ export default function CourseCurriculum({
                               getLessonIcon(lesson.type)
                             )}
                           </div>
-                          
+
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center space-x-2">
-                              <h4 className={`font-medium ${
-                                canAccess
-                                  ? 'text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400'
-                                  : 'text-gray-500 dark:text-gray-400'
-                              }`}>
+                              <h4
+                                className={`font-medium ${
+                                  canAccess
+                                    ? "text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400"
+                                    : "text-gray-500 dark:text-gray-400"
+                                }`}
+                              >
                                 {lesson.title}
                               </h4>
                               {lesson.isPreview && (
@@ -245,25 +234,19 @@ export default function CourseCurriculum({
                                   Preview
                                 </Badge>
                               )}
-                              {!canAccess && (
-                                <Lock className="h-4 w-4 text-gray-400" />
-                              )}
+                              {!canAccess && <Lock className="h-4 w-4 text-gray-400" />}
                             </div>
-                            
+
                             {lesson.description && (
                               <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
                                 {lesson.description}
                               </p>
                             )}
-                            
+
                             {lesson.resources && lesson.resources.length > 0 && (
                               <div className="flex flex-wrap gap-2 mt-2">
                                 {lesson.resources.map((resource) => (
-                                  <Badge
-                                    key={resource.id}
-                                    variant="secondary"
-                                    className="text-xs"
-                                  >
+                                  <Badge key={resource.id} variant="secondary" className="text-xs">
                                     {resource.type}
                                   </Badge>
                                 ))}
@@ -271,16 +254,14 @@ export default function CourseCurriculum({
                             )}
                           </div>
                         </div>
-                        
+
                         <div className="flex items-center space-x-4">
                           <div className="flex items-center space-x-1 text-sm text-gray-500 dark:text-gray-400">
                             <Clock className="h-4 w-4" />
                             <span>{formatDuration(lesson.duration)}</span>
                           </div>
-                          
-                          {!canAccess && (
-                            <Lock className="h-5 w-5 text-gray-400" />
-                          )}
+
+                          {!canAccess && <Lock className="h-5 w-5 text-gray-400" />}
                         </div>
                       </div>
                     );
@@ -296,28 +277,18 @@ export default function CourseCurriculum({
       <div className="px-6 py-4 border-t dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 rounded-b-xl">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
-              {totalLessons}
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Total Lessons
-            </p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">{totalLessons}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Total Lessons</p>
           </div>
           <div className="text-center">
-            <p className="text-2xl font-bold text-gray-900 dark:text-white">
-              {completedLessons}
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Completed
-            </p>
+            <p className="text-2xl font-bold text-gray-900 dark:text-white">{completedLessons}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Completed</p>
           </div>
           <div className="text-center">
             <p className="text-2xl font-bold text-gray-900 dark:text-white">
               {formatDuration(totalDuration)}
             </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Total Duration
-            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Total Duration</p>
           </div>
         </div>
       </div>

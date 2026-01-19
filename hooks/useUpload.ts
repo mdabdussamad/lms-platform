@@ -1,3 +1,5 @@
+// components/hooks/useUpload.ts
+"use client";
 import { useState } from "react";
 import { generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "@/lib/uploadthing";
@@ -35,7 +37,7 @@ export function useUpload(endpoint: keyof OurFileRouter, options: UseUploadOptio
   const uploadFiles = async (files: File[], input?: any) => {
     setIsUploading(true);
     setProgress(0);
-    
+
     try {
       await startUpload(files, input);
     } catch (error) {

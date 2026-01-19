@@ -1,7 +1,15 @@
 // components/courses/course-sidebar.tsx
 "use client";
 import { useState } from "react";
-import { ChevronDown, ChevronRight, CheckCircle, Lock, PlayCircle, BookOpen, MessageSquare } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  CheckCircle,
+  Lock,
+  PlayCircle,
+  BookOpen,
+  MessageSquare,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 
@@ -12,11 +20,11 @@ interface CourseSidebarProps {
   onLessonSelect: (lesson: any) => void;
 }
 
-export default function CourseSidebar({ 
-  course, 
-  enrollment, 
-  currentLesson, 
-  onLessonSelect 
+export default function CourseSidebar({
+  course,
+  enrollment,
+  currentLesson,
+  onLessonSelect,
 }: CourseSidebarProps) {
   const [expandedModules, setExpandedModules] = useState<string[]>([]);
 
@@ -35,10 +43,8 @@ export default function CourseSidebar({
   }, []);
 
   const toggleModule = (moduleId: string) => {
-    setExpandedModules(prev =>
-      prev.includes(moduleId)
-        ? prev.filter(id => id !== moduleId)
-        : [...prev, moduleId]
+    setExpandedModules((prev) =>
+      prev.includes(moduleId) ? prev.filter((id) => id !== moduleId) : [...prev, moduleId],
     );
   };
 
@@ -59,7 +65,7 @@ export default function CourseSidebar({
 
       <div className="p-4">
         <h3 className="font-semibold text-sm uppercase text-gray-500 mb-4">Course Content</h3>
-        
+
         <div className="space-y-2">
           {modules.map((module: any) => (
             <div key={module.id} className="border rounded-lg overflow-hidden">
@@ -93,7 +99,7 @@ export default function CourseSidebar({
                         onClick={() => onLessonSelect(lesson)}
                         className={cn(
                           "w-full px-4 py-3 flex items-center gap-3 text-left hover:bg-gray-50",
-                          isCurrent && "bg-blue-50 border-l-4 border-blue-500"
+                          isCurrent && "bg-blue-50 border-l-4 border-blue-500",
                         )}
                       >
                         <div className="shrink-0">
@@ -106,16 +112,18 @@ export default function CourseSidebar({
                           )}
                         </div>
                         <div className="flex-1">
-                          <p className={cn(
-                            "text-sm font-medium",
-                            isCompleted && "text-gray-500",
-                            isCurrent && "text-blue-600"
-                          )}>
+                          <p
+                            className={cn(
+                              "text-sm font-medium",
+                              isCompleted && "text-gray-500",
+                              isCurrent && "text-blue-600",
+                            )}
+                          >
                             {lesson.title}
                           </p>
                           <p className="text-xs text-gray-500">
                             {Math.floor(lesson.duration / 60)}:
-                            {(lesson.duration % 60).toString().padStart(2, '0')}
+                            {(lesson.duration % 60).toString().padStart(2, "0")}
                           </p>
                         </div>
                       </button>
@@ -140,7 +148,7 @@ export default function CourseSidebar({
                 <p className="text-xs text-gray-500">Downloadable resources</p>
               </div>
             </button>
-            
+
             <button className="w-full px-4 py-3 flex items-center gap-3 text-left border rounded-lg hover:bg-gray-50">
               <div className="p-2 bg-green-100 rounded">
                 <MessageSquare className="h-4 w-4 text-green-600" />

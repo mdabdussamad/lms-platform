@@ -10,10 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { 
-  CheckSquare, Square, Download, Trash2, 
-  UserCheck, UserX, Mail, Edit3 
-} from "lucide-react";
+import { CheckSquare, Square, Download, Trash2, UserCheck, UserX, Mail, Edit3 } from "lucide-react";
 import { toast } from "sonner";
 
 interface BulkActionsProps {
@@ -23,11 +20,11 @@ interface BulkActionsProps {
   onRefresh: () => void;
 }
 
-export default function BulkActions({ 
-  type, 
-  selectedIds, 
+export default function BulkActions({
+  type,
+  selectedIds,
   onClearSelection,
-  onRefresh 
+  onRefresh,
 }: BulkActionsProps) {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -89,28 +86,20 @@ export default function BulkActions({
       <div className="flex items-center gap-2 text-sm text-gray-600">
         <CheckSquare className="h-4 w-4" />
         <span>{selectedIds.length} selected</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onClearSelection}
-          className="h-6 px-2"
-        >
+        <Button variant="ghost" size="sm" onClick={onClearSelection} className="h-6 px-2">
           Clear
         </Button>
       </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button 
-            variant="outline" 
-            disabled={selectedIds.length === 0 || isProcessing}
-          >
+          <Button variant="outline" disabled={selectedIds.length === 0 || isProcessing}>
             Bulk Actions
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          
+
           {type === "users" && (
             <>
               <DropdownMenuItem onClick={() => handleBulkAction("activate")}>
@@ -142,21 +131,15 @@ export default function BulkActions({
           )}
 
           <DropdownMenuSeparator />
-          
-          <DropdownMenuItem 
-            onClick={() => handleBulkAction("export")}
-            className="text-blue-600"
-          >
+
+          <DropdownMenuItem onClick={() => handleBulkAction("export")} className="text-blue-600">
             <Download className="mr-2 h-4 w-4" />
             Export to CSV
           </DropdownMenuItem>
-          
+
           <DropdownMenuSeparator />
-          
-          <DropdownMenuItem 
-            onClick={() => handleBulkAction("delete")}
-            className="text-red-600"
-          >
+
+          <DropdownMenuItem onClick={() => handleBulkAction("delete")} className="text-red-600">
             <Trash2 className="mr-2 h-4 w-4" />
             Delete Selected
           </DropdownMenuItem>

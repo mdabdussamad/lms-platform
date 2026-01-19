@@ -1,3 +1,4 @@
+// components/hooks/useUploadThings.ts
 "use client";
 
 import { generateReactHelpers } from "@uploadthing/react";

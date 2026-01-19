@@ -1,51 +1,66 @@
-// app/api/courses/[id]/enroll/route.ts
+// app/api/courses/[courseId]/enroll/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import logger from "@/lib/logger";
 
-// POST /api/courses/[id]/enroll - Enroll in course
+// POST /api/courses/[courseId]/enroll - Enroll student in a course
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ courseId: string }> },
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
+    // Must be logged in
     if (!session?.user?.id) {
-      return NextResponse.json(
-        { error: "Authentication required" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
 
+    // Only students can enroll
     if (session.user.role !== "STUDENT") {
-      return NextResponse.json(
-        { error: "Only students can enroll in courses" },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: "Only students can enroll in courses" }, { status: 403 });
     }
 
-    const courseId = params.id;
-    
-    // Check if course exists and is published
+    // Await dynamic param (Next.js 15+)
+    const { courseId } = await params;
+
+    if (!courseId) {
+      return NextResponse.json({ error: "Course ID is required" }, { status: 400 });
+    }
+
+    // Fetch course - must be published and not archived
     const course = await prisma.course.findUnique({
-      where: { 
+      where: {
         id: courseId,
         published: true,
         archived: false,
+      },
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        thumbnail: true,
+        enrolledStudents: true,
+        instructor: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+          },
+        },
       },
     });
 
     if (!course) {
       return NextResponse.json(
-        { error: "Course not found or not available" },
-        { status: 404 }
+        { error: "Course not found or not available for enrollment" },
+        { status: 404 },
       );
     }
 
-    // Check if already enrolled
+    // Prevent double enrollment
     const existingEnrollment = await prisma.enrollment.findUnique({
       where: {
         userId_courseId: {
@@ -57,15 +72,21 @@ export async function POST(
 
     if (existingEnrollment) {
       return NextResponse.json(
-        { error: "Already enrolled in this course" },
-        { status: 409 }
+        { error: "You are already enrolled in this course" },
+        { status: 409 },
       );
     }
 
-    // TODO: Implement payment processing here for paid courses
+    // Handle paid courses (future-proof)
     if (course.price > 0) {
-      // For now, just create enrollment
-      // In production, integrate with Stripe/Payment gateway
+      return NextResponse.json(
+        {
+          error: "This is a paid course. Payment integration coming soon.",
+          requiresPayment: true,
+          price: course.price,
+        },
+        { status: 402 }, // Payment Required
+      );
     }
 
     // Create enrollment
@@ -73,21 +94,30 @@ export async function POST(
       data: {
         userId: session.user.id,
         courseId,
-        amountPaid: course.price,
+        pricePaid: course.price, // 0 for free courses
+        progress: 0,
+        completedLessons: [],
       },
       include: {
         course: {
           select: {
+            id: true,
             title: true,
+            thumbnail: true,
+            price: true,
             instructor: {
-              select: { name: true, email: true },
+              select: {
+                id: true,
+                name: true,
+                image: true,
+              },
             },
           },
         },
       },
     });
 
-    // Update course enrollment count
+    // Increment enrollment count on course
     await prisma.course.update({
       where: { id: courseId },
       data: {
@@ -95,21 +125,22 @@ export async function POST(
       },
     });
 
-    logger.info(`User ${session.user.id} enrolled in course ${courseId}`);
+    logger.info(`Student ${session.user.id} successfully enrolled in course ${courseId}`);
 
-    // TODO: Send enrollment confirmation email
-    // TODO: Add to user's activity feed
-
-    return NextResponse.json({
-      success: true,
-      data: enrollment,
-      message: "Successfully enrolled in course",
-    }, { status: 201 });
-  } catch (error) {
-    logger.error("Enrollment error:", error);
     return NextResponse.json(
-      { error: "Failed to enroll in course" },
-      { status: 500 }
+      {
+        success: true,
+        message: "Successfully enrolled in the course!",
+        data: enrollment,
+      },
+      { status: 201 },
+    );
+  } catch (error: any) {
+    logger.error("Enrollment error:", error);
+
+    return NextResponse.json(
+      { error: "Failed to enroll in course. Please try again." },
+      { status: 500 },
     );
   }
 }

@@ -4,9 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { 
-  LayoutDashboard, BookOpen, Users, Settings, 
-  GraduationCap, BarChart, Video
+import {
+  LayoutDashboard,
+  BookOpen,
+  Users,
+  Settings,
+  GraduationCap,
+  BarChart,
+  Video,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 
@@ -34,10 +39,10 @@ const adminNav = [
 export default function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
-  
+
   const getNavItems = () => {
     if (!session?.user?.role) return studentNav;
-    
+
     switch (session.user.role) {
       case "INSTRUCTOR":
         return instructorNav;

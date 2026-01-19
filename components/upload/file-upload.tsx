@@ -19,7 +19,7 @@ export default function FileUpload({
   accept = "image/*,video/*,application/pdf,.doc,.docx",
   maxSize = 50,
   folder = "general",
-  label = "Upload file"
+  label = "Upload file",
 }: FileUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -65,7 +65,7 @@ export default function FileUpload({
 
       // 2. Upload file directly to S3
       const xhr = new XMLHttpRequest();
-      
+
       xhr.upload.addEventListener("progress", (event) => {
         if (event.lengthComputable) {
           const percentComplete = (event.loaded / event.total) * 100;
@@ -93,7 +93,6 @@ export default function FileUpload({
       xhr.open("PUT", uploadUrl);
       xhr.setRequestHeader("Content-Type", selectedFile.type);
       xhr.send(selectedFile);
-
     } catch (error) {
       console.error("Upload error:", error);
       toast.error("Upload failed");
@@ -121,7 +120,7 @@ export default function FileUpload({
           onChange={handleFileSelect}
           disabled={isUploading}
         />
-        
+
         {selectedFile ? (
           <div className="space-y-2">
             <div className="flex items-center justify-center gap-2">
@@ -148,12 +147,8 @@ export default function FileUpload({
           <>
             <Upload className="h-12 w-12 mx-auto text-gray-400 mb-4" />
             <p className="text-gray-600">{label}</p>
-            <p className="text-sm text-gray-500 mt-2">
-              Click to browse or drag and drop
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              Max file size: {maxSize}MB
-            </p>
+            <p className="text-sm text-gray-500 mt-2">Click to browse or drag and drop</p>
+            <p className="text-xs text-gray-400 mt-1">Max file size: {maxSize}MB</p>
           </>
         )}
       </div>

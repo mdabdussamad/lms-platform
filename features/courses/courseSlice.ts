@@ -25,12 +25,11 @@ export const fetchCourses = createAsyncThunk(
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json();
-      return data;
+      return await response.json();
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to fetch courses");
     }
-  }
+  },
 );
 
 // Fetch single course
@@ -42,12 +41,11 @@ export const fetchCourseById = createAsyncThunk(
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      const data = await response.json();
-      return data;
+      return await response.json();
     } catch (error: any) {
       return rejectWithValue(error.message || "Failed to fetch course");
     }
-  }
+  },
 );
 
 const coursesSlice = createSlice({
@@ -78,7 +76,7 @@ const coursesSlice = createSlice({
       })
       .addCase(fetchCourses.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload as string || "Failed to fetch courses";
+        state.error = (action.payload as string) || "Failed to fetch courses";
       })
       // Fetch Course by ID
       .addCase(fetchCourseById.pending, (state) => {
@@ -91,16 +89,11 @@ const coursesSlice = createSlice({
       })
       .addCase(fetchCourseById.rejected, (state, action) => {
         state.isLoading = false;
-        state.error = action.payload as string || "Failed to fetch course";
+        state.error = (action.payload as string) || "Failed to fetch course";
       });
   },
 });
 
-export const { 
-  setCourses, 
-  setCurrentCourse, 
-  clearError, 
-  resetCoursesState 
-} = coursesSlice.actions;
+export const { setCourses, setCurrentCourse, clearError, resetCoursesState } = coursesSlice.actions;
 
 export default coursesSlice.reducer;

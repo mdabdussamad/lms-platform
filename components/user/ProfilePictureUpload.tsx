@@ -1,34 +1,30 @@
+// components/upload/ProfilePictureUpload.tsx
 "use client";
 
 import { useState } from "react";
-import { UploadButton } from "@/providers/UploadThingProvider";
+import { UploadButton } from "@/lib/uploadthing-components";
 import { User, Camera, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
 import { useAppDispatch } from "@/hooks/useAppSelector";
 import { showSuccess, showError } from "@/features/ui/uiSlice";
 
 interface ProfilePictureUploadProps {
-  userId: string;
-  existingUrl?: string;
-  onUpdate?: (url: string) => void;
+  existingUrl?: string | null;
+  onUpdate?: (url: string | null) => void;
 }
 
-export function ProfilePictureUpload({
-  userId,
-  existingUrl,
-  onUpdate,
-}: ProfilePictureUploadProps) {
+export function ProfilePictureUpload({ existingUrl, onUpdate }: ProfilePictureUploadProps) {
   const dispatch = useAppDispatch();
-  const [avatarUrl, setAvatarUrl] = useState(existingUrl);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(existingUrl || null);
   const [isUploading, setIsUploading] = useState(false);
 
-  const handleUploadComplete = async (res: any) => {
+  const handleUploadComplete = async (res: any[]) => {
     setIsUploading(false);
     const url = res?.[0]?.url;
     if (url) {
       setAvatarUrl(url);
-      
-      // Update in database
+
       try {
         const response = await fetch("/api/users/profile/picture", {
           method: "PUT",
@@ -36,70 +32,79 @@ export function ProfilePictureUpload({
           body: JSON.stringify({ avatarUrl: url }),
         });
 
-        if (!response.ok) throw new Error("Failed to update profile picture");
+        if (!response.ok) throw new Error("Failed to save profile picture");
 
         dispatch(showSuccess("Profile picture updated!"));
         onUpdate?.(url);
       } catch (error) {
-        dispatch(showError("Failed to update profile picture"));
-        console.error(error);
+        dispatch(showError("Failed to save profile picture"));
       }
     }
   };
 
-  const handleUploadError = (error: Error) => {
+  const handleUploadError = () => {
     setIsUploading(false);
-    dispatch(showError(error.message));
-  };
-
-  const handleUploadBegin = () => {
-    setIsUploading(true);
+    dispatch(showError("Upload failed. Please try again."));
   };
 
   const handleRemove = async () => {
-    setAvatarUrl(undefined);
-    // Remove from database
+    setAvatarUrl(null);
+
     try {
       await fetch("/api/users/profile/picture", {
         method: "DELETE",
       });
       dispatch(showSuccess("Profile picture removed"));
-      onUpdate?.("");
+      onUpdate?.(null);
     } catch (error) {
       dispatch(showError("Failed to remove profile picture"));
     }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="relative inline-block">
+    <div className="flex flex-col items-center space-y-6">
+      <div className="relative">
         {avatarUrl ? (
           <img
             src={avatarUrl}
             alt="Profile"
-            className="w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg"
+            className="w-40 h-40 rounded-full object-cover border-4 border-white shadow-2xl"
           />
         ) : (
-          <div className="w-32 h-32 rounded-full bg-gray-200 flex items-center justify-center border-4 border-white shadow-lg">
-            <User className="w-16 h-16 text-gray-400" />
+          <div className="w-40 h-40 rounded-full bg-gradient-to-br from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-800 flex items-center justify-center border-4 border-white shadow-2xl">
+            <User className="w-20 h-20 text-gray-400 dark:text-gray-500" />
           </div>
         )}
-        
+
         {/* Upload Button Overlay */}
-        <div className="absolute bottom-0 right-0">
+        <div className="absolute bottom-0 right-0 translate-x-2 translate-y-2">
           <UploadButton
             endpoint="profilePictureUploader"
             onClientUploadComplete={handleUploadComplete}
             onUploadError={handleUploadError}
-            onUploadBegin={handleUploadBegin}
+            content={{
+              button({ ready, isUploading }) {
+                return (
+                  <Button
+                    type="button"
+                    size="icon"
+                    className="w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl"
+                    disabled={!ready || isUploading}
+                  >
+                    <Camera className="h-6 w-6 text-white" />
+                    {isUploading && (
+                      <span className="absolute inset-0 flex items-center justify-center text-xs">
+                        ...
+                      </span>
+                    )}
+                  </Button>
+                );
+              },
+            }}
             appearance={{
-              button: 
-                "w-10 h-10 rounded-full bg-blue-500 hover:bg-blue-600 flex items-center justify-center relative",
               allowedContent: "hidden",
             }}
-          >
-            <Camera className="w-5 h-5 text-white" />
-          </UploadButton>
+          />
         </div>
       </div>
 
@@ -109,6 +114,7 @@ export function ProfilePictureUpload({
           size="sm"
           onClick={handleRemove}
           disabled={isUploading}
+          className="text-red-600 hover:text-red-700 hover:border-red-600"
         >
           <X className="w-4 h-4 mr-2" />
           Remove Picture
@@ -116,7 +122,7 @@ export function ProfilePictureUpload({
       )}
 
       {isUploading && (
-        <p className="text-sm text-gray-500">Uploading...</p>
+        <p className="text-sm text-blue-600 font-medium animate-pulse">Uploading...</p>
       )}
     </div>
   );

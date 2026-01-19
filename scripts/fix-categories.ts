@@ -5,9 +5,7 @@ async function fixEmptyCategories() {
   try {
     const result = await prisma.course.updateMany({
       where: {
-        OR: [         
-          { category: "" },                
-        ],
+        OR: [{ category: "" }],
       },
       data: {
         category: "Uncategorized",

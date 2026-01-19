@@ -56,7 +56,7 @@ Be helpful, clear, and encouraging. Use examples when possible. Stay on topic.`;
     console.error("Gemini API error:", error);
     return NextResponse.json(
       { error: "Failed to generate response", details: error.message },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

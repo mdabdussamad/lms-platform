@@ -10,16 +10,15 @@ export const courseSchema = z.object({
     .string()
     .min(10, "Description must be at least 10 characters")
     .max(2000, "Description must be less than 2000 characters"),
-  price: z
-    .number()
-    .min(0, "Price cannot be negative")
-    .max(10000, "Price cannot exceed $10,000"),
+  price: z.number().min(0, "Price cannot be negative").max(10000, "Price cannot exceed $10,000"),
   category: z.string().min(1, "Category is required"),
   thumbnail: z.string().url("Must be a valid URL"),
   level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
   language: z.string().default("English"),
   prerequisites: z.array(z.string()).default([]),
   objectives: z.array(z.string()).default([]),
+  published: z.boolean().default(false),
+  featured: z.boolean().default(false),
 });
 
 // Create a CourseInput interface using Zod's inference
@@ -35,10 +34,7 @@ export const courseInputSchema = z.object({
     .string()
     .min(10, "Description must be at least 10 characters")
     .max(2000, "Description must be less than 2000 characters"),
-  price: z
-    .number()
-    .min(0, "Price cannot be negative")
-    .max(10000, "Price cannot exceed $10,000"),
+  price: z.number().min(0, "Price cannot be negative").max(10000, "Price cannot exceed $10,000"),
   category: z.string().min(1, "Category is required"),
   thumbnail: z.string().url("Must be a valid URL"),
   level: z.enum(["beginner", "intermediate", "advanced"]).optional(),
@@ -71,7 +67,7 @@ export const lessonSchema = z.object({
         title: z.string(),
         type: z.enum(["document", "link", "file"]),
         url: z.string().url(),
-      })
+      }),
     )
     .optional(),
 });
@@ -98,10 +94,7 @@ export const userSchema = z.object({
 export type UserInput = z.infer<typeof userSchema>;
 
 // Validation middleware
-export async function validateRequest<T>(
-  schema: z.ZodSchema<T>,
-  data: unknown
-): Promise<T> {
+export async function validateRequest<T>(schema: z.ZodSchema<T>, data: unknown): Promise<T> {
   try {
     return await schema.parseAsync(data);
   } catch (error) {
@@ -109,7 +102,7 @@ export async function validateRequest<T>(
       throw new Error(
         `Validation failed: ${error.issues
           .map((e) => `${e.path.join(".")}: ${e.message}`)
-          .join(", ")}`
+          .join(", ")}`,
       );
     }
     throw error;
@@ -117,11 +110,7 @@ export async function validateRequest<T>(
 }
 
 // Specific validation functions
-export const validateCourse = (data: unknown) =>
-  validateRequest(courseSchema, data);
-export const validateLesson = (data: unknown) =>
-  validateRequest(lessonSchema, data);
-export const validateUser = (data: unknown) =>
-  validateRequest(userSchema, data);
-export const validateCourseInput = (data: unknown) =>
-  validateRequest(courseInputSchema, data);
+export const validateCourse = (data: unknown) => validateRequest(courseSchema, data);
+export const validateLesson = (data: unknown) => validateRequest(lessonSchema, data);
+export const validateUser = (data: unknown) => validateRequest(userSchema, data);
+export const validateCourseInput = (data: unknown) => validateRequest(courseInputSchema, data);

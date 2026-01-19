@@ -13,11 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
 
@@ -31,13 +27,7 @@ interface AdvancedSearchProps {
 }
 
 const levels = ["All Levels", "Beginner", "Intermediate", "Advanced"];
-const durations = [
-  "Any Duration",
-  "< 1 hour",
-  "1-5 hours",
-  "5-10 hours",
-  "10+ hours",
-];
+const durations = ["Any Duration", "< 1 hour", "1-5 hours", "5-10 hours", "10+ hours"];
 
 export default function AdvancedSearch({
   categories,
@@ -47,18 +37,10 @@ export default function AdvancedSearch({
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [searchQuery, setSearchQuery] = useState(
-    searchParams.get("search") || ""
-  );
-  const [selectedCategory, setSelectedCategory] = useState(
-    searchParams.get("category") || ""
-  );
-  const [selectedLevel, setSelectedLevel] = useState(
-    searchParams.get("level") || ""
-  );
-  const [selectedDuration, setSelectedDuration] = useState(
-    searchParams.get("duration") || ""
-  );
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [selectedCategory, setSelectedCategory] = useState(searchParams.get("category") || "");
+  const [selectedLevel, setSelectedLevel] = useState(searchParams.get("level") || "");
+  const [selectedDuration, setSelectedDuration] = useState(searchParams.get("duration") || "");
   const [priceRange, setPriceRange] = useState<number[]>([
     parseInt(searchParams.get("minPrice") || "0"),
     parseInt(searchParams.get("maxPrice") || "1000"),
@@ -79,29 +61,21 @@ export default function AdvancedSearch({
     const newFilters: string[] = [];
     if (searchQuery) newFilters.push(`Search: ${searchQuery}`);
     if (selectedCategory) newFilters.push(`Category: ${selectedCategory}`);
-    if (selectedLevel && selectedLevel !== "All Levels")
-      newFilters.push(`Level: ${selectedLevel}`);
+    if (selectedLevel && selectedLevel !== "All Levels") newFilters.push(`Level: ${selectedLevel}`);
     if (selectedDuration && selectedDuration !== "Any Duration")
       newFilters.push(`Duration: ${selectedDuration}`);
     if (priceRange[0] > 0 || priceRange[1] < 1000) {
       newFilters.push(`Price: $${priceRange[0]} - $${priceRange[1]}`);
     }
     setFilters(newFilters);
-  }, [
-    searchQuery,
-    selectedCategory,
-    selectedLevel,
-    selectedDuration,
-    priceRange,
-  ]);
+  }, [searchQuery, selectedCategory, selectedLevel, selectedDuration, priceRange]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
 
     if (searchQuery.trim()) params.set("search", searchQuery.trim());
     if (selectedCategory) params.set("category", selectedCategory);
-    if (selectedLevel && selectedLevel !== "All Levels")
-      params.set("level", selectedLevel);
+    if (selectedLevel && selectedLevel !== "All Levels") params.set("level", selectedLevel);
     if (selectedDuration && selectedDuration !== "Any Duration")
       params.set("duration", selectedDuration);
     if (priceRange[0] > 0) params.set("minPrice", priceRange[0].toString());
@@ -175,9 +149,7 @@ export default function AdvancedSearch({
           <PopoverContent className="w-96 p-6" align="end">
             <div className="space-y-6">
               <div>
-                <label className="text-sm font-medium block mb-2">
-                  Category
-                </label>
+                <label className="text-sm font-medium block mb-2">Category</label>
                 {/* Category Filter */}
                 <Select defaultValue="all">
                   <SelectTrigger className="w-48">
@@ -187,9 +159,7 @@ export default function AdvancedSearch({
                     <SelectItem value="all">All Categories</SelectItem>
                     {categories
                       .filter(
-                        (cat) =>
-                          typeof cat.category === "string" &&
-                          cat.category.trim() !== ""
+                        (cat) => typeof cat.category === "string" && cat.category.trim() !== "",
                       )
                       .map((cat) => (
                         <SelectItem key={cat.category} value={cat.category}>
@@ -197,9 +167,7 @@ export default function AdvancedSearch({
                         </SelectItem>
                       ))}
                     {categories.filter(
-                      (cat) =>
-                        typeof cat.category === "string" &&
-                        cat.category.trim() !== ""
+                      (cat) => typeof cat.category === "string" && cat.category.trim() !== "",
                     ).length === 0 && (
                       <div className="px-4 py-2 text-sm text-muted-foreground">
                         No categories available
@@ -217,10 +185,7 @@ export default function AdvancedSearch({
                   </SelectTrigger>
                   <SelectContent>
                     {levels.map((level) => (
-                      <SelectItem
-                        key={level}
-                        value={level === "All Levels" ? "" : level}
-                      >
+                      <SelectItem key={level} value={level === "All Levels" ? "" : level}>
                         {level}
                       </SelectItem>
                     ))}
@@ -229,13 +194,8 @@ export default function AdvancedSearch({
               </div>
 
               <div>
-                <label className="text-sm font-medium block mb-2">
-                  Duration
-                </label>
-                <Select
-                  value={selectedDuration}
-                  onValueChange={setSelectedDuration}
-                >
+                <label className="text-sm font-medium block mb-2">Duration</label>
+                <Select value={selectedDuration} onValueChange={setSelectedDuration}>
                   <SelectTrigger>
                     <SelectValue placeholder="Any Duration" />
                   </SelectTrigger>
@@ -282,9 +242,7 @@ export default function AdvancedSearch({
       {/* Active Filters */}
       {filters.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 py-4 border-t pt-6">
-          <span className="text-sm font-medium text-gray-600">
-            Active filters:
-          </span>
+          <span className="text-sm font-medium text-gray-600">Active filters:</span>
           <div className="flex flex-wrap gap-2">
             {filters.map((filter) => (
               <Badge
@@ -302,12 +260,7 @@ export default function AdvancedSearch({
               </Badge>
             ))}
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="text-red-600"
-          >
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="text-red-600">
             Clear all
           </Button>
         </div>

@@ -6,135 +6,207 @@ import { authOptions } from "@/lib/auth";
 import { courseSchema, validateRequest, CourseInput } from "@/lib/validation";
 import logger, { auditLog } from "@/lib/logger";
 
-// GET /api/courses - Get all published courses
+// GET /api/courses - List and search published courses (public endpoint)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
+
     const category = searchParams.get("category");
     const search = searchParams.get("search");
     const level = searchParams.get("level");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     const sort = searchParams.get("sort") || "newest";
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") || "12")));
+    const skip = (page - 1) * limit;
 
+    // Build dynamic where clause
     const whereClause: any = {
       published: true,
-      ...(category && { category }),
-      ...(level && { level }),
-      ...(minPrice && { price: { gte: parseFloat(minPrice) } }),
-      ...(maxPrice && { price: { lte: parseFloat(maxPrice) } }),
-      ...(search && {
-        OR: [
-          { title: { contains: search, mode: "insensitive" } },
-          { description: { contains: search, mode: "insensitive" } },
-          { instructor: { name: { contains: search, mode: "insensitive" } } },
-        ],
-      }),
     };
 
-    let orderBy: any = { createdAt: "desc" };
-    
-    if (sort === "popular") {
-      orderBy = { enrollments: { _count: "desc" } };
-    } else if (sort === "price-low") {
-      orderBy = { price: "asc" };
-    } else if (sort === "price-high") {
-      orderBy = { price: "desc" };
-    } else if (sort === "rating") {
-      orderBy = { averageRating: "desc" };
+    if (category) whereClause.category = category;
+    if (level) whereClause.level = level;
+    if (minPrice || maxPrice) {
+      whereClause.price = {};
+      if (minPrice) whereClause.price.gte = parseFloat(minPrice);
+      if (maxPrice) whereClause.price.lte = parseFloat(maxPrice);
+    }
+    if (search) {
+      whereClause.OR = [
+        { title: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+        { instructor: { name: { contains: search, mode: "insensitive" } } },
+      ];
     }
 
-    const courses = await prisma.course.findMany({
-      where: whereClause,
-      include: {
-        instructor: {
-          select: { name: true, image: true },
-        },
-        _count: {
-          select: { enrollments: true, lessons: true },
-        },
-        lessons: {
-          select: { duration: true },
-        },
-      },
-      orderBy,
-    });
+    // Dynamic sorting
+    let orderBy: any = { createdAt: "desc" };
 
-    // Calculate total duration from lessons
-    const coursesWithDuration = courses.map(course => ({
+    switch (sort) {
+      case "popular":
+        orderBy = { enrolledStudents: "desc" };
+        break;
+      case "price-low":
+        orderBy = { price: "asc" };
+        break;
+      case "price-high":
+        orderBy = { price: "desc" };
+        break;
+      case "rating":
+        orderBy = { averageRating: "desc" };
+        break;
+      case "newest":
+      default:
+        orderBy = { createdAt: "desc" };
+        break;
+    }
+
+    const [courses, total] = await Promise.all([
+      prisma.course.findMany({
+        where: whereClause,
+        include: {
+          instructor: {
+            select: { id: true, name: true, image: true },
+          },
+          _count: {
+            select: {
+              enrollments: true,
+              lessons: true,
+              reviews: true,
+            },
+          },
+          lessons: {
+            select: { duration: true },
+          },
+        },
+        orderBy,
+        skip,
+        take: limit,
+      }),
+      prisma.course.count({ where: whereClause }),
+    ]);
+
+    // Safely calculate total duration (handle null duration)
+    const coursesWithDuration = courses.map((course) => ({
       ...course,
-      totalDuration: course.lessons.reduce((sum, lesson) => sum + lesson.duration, 0),
+      totalDuration: course.lessons.reduce(
+        (sum, lesson) => sum + (lesson.duration ?? 0), // ← Fixed: null-safe
+        0
+      ),
     }));
 
-    return NextResponse.json(coursesWithDuration);
-  } catch (error) {
-    logger.error('Failed to fetch courses:', error);
-    return NextResponse.json(
-      { error: "Failed to fetch courses" },
-      { status: 500 }
-    );
+    return NextResponse.json({
+      courses: coursesWithDuration,
+      pagination: {
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+        hasNext: page < Math.ceil(total / limit),
+        hasPrev: page > 1,
+      },
+    });
+  } catch (error: any) {
+    logger.error("Failed to fetch courses:", error);
+    return NextResponse.json({ error: "Failed to load courses" }, { status: 500 });
   }
 }
 
-// POST /api/courses - Create new course (Instructor/Admin only)
+// POST /api/courses - Create new course (Instructor or Admin only)
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
-    if (!session || (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN")) {
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+    }
+
+    if (session.user.role !== "INSTRUCTOR" && session.user.role !== "ADMIN") {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
+        { error: "Only instructors and admins can create courses" },
+        { status: 403 },
       );
     }
 
-    const body = await request.json();
-    
-    // Validate input with proper typing
+    // Parse and validate body
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
     const validatedData = await validateRequest<CourseInput>(courseSchema, body);
-    
-    // Check if user has reached course limit (if applicable)
-    const courseCount = await prisma.course.count({
-      where: { instructorId: session.user.id },
-    });
-    
-    // Premium feature: Limit free instructors to 3 courses
-    if (session.user.role === "INSTRUCTOR" && courseCount >= 3) {
-      return NextResponse.json(
-        { error: "Course limit reached. Upgrade to premium for more courses." },
-        { status: 403 }
-      );
+
+    // Optional: Limit free instructors to 3 courses
+    if (session.user.role === "INSTRUCTOR") {
+      const courseCount = await prisma.course.count({
+        where: { instructorId: session.user.id },
+      });
+
+      if (courseCount >= 3) {
+        return NextResponse.json(
+          {
+            error:
+              "Free instructors are limited to 3 courses. Upgrade to premium for unlimited courses.",
+          },
+          { status: 403 },
+        );
+      }
     }
 
+    // Create course
     const course = await prisma.course.create({
       data: {
-        ...validatedData,
+        title: validatedData.title,
+        description: validatedData.description,
+        price: validatedData.price ?? 0,
+        category: validatedData.category,
+        thumbnail: validatedData.thumbnail,
+        level: validatedData.level ?? "beginner",
+        language: validatedData.language ?? "English",
+        prerequisites: validatedData.prerequisites ?? [],
+        objectives: validatedData.objectives ?? [],
+        published: validatedData.published ?? false,
+        featured: validatedData.featured ?? false,
         instructorId: session.user.id,
+      },
+      include: {
+        instructor: {
+          select: { id: true, name: true, image: true },
+        },
       },
     });
 
-    // Audit log
-    auditLog('COURSE_CREATED', session.user.id, {
+    // Audit logging
+    auditLog("COURSE_CREATED", session.user.id, {
       courseId: course.id,
       title: course.title,
+      instructorId: session.user.id,
     });
 
-    logger.info(`Course created: ${course.id} by ${session.user.id}`);
+    logger.info(`Course created: ${course.id} by user ${session.user.id}`);
 
-    return NextResponse.json(course, { status: 201 });
-  } catch (error: any) {
-    logger.error('Course creation error:', error);
-    
-    if (error.message.startsWith('Validation failed:')) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 400 }
-      );
-    }
-    
     return NextResponse.json(
-      { error: "Failed to create course" },
-      { status: 500 }
+      {
+        success: true,
+        data: course,
+        message: "Course created successfully",
+      },
+      { status: 201 },
     );
+  } catch (error: any) {
+    logger.error("Course creation error:", error);
+
+    if (error.message?.startsWith("Validation failed:")) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ error: "Failed to create course" }, { status: 500 });
   }
 }
+
+// Optional: Add caching for public GET
+export const revalidate = 60; // Revalidate every 60 seconds (ISR)

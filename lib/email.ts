@@ -1,31 +1,3 @@
-// // lib/email.ts - for the production-ready email sending utility
-// import { Resend } from "resend";
-
-// const resend = new Resend(process.env.RESEND_API_KEY);
-
-// interface EmailOptions {
-//   to: string;
-//   subject: string;
-//   html: string;
-//   from?: string;
-// }
-
-// export async function sendEmail(options: EmailOptions) {
-//   const { to, subject, html, from = "noreply@yourlms.com" } = options;
-
-//   try {
-//     await resend.emails.send({
-//       from,
-//       to,
-//       subject,
-//       html,
-//     });
-//   } catch (error) {
-//     console.error("Email sending error:", error);
-//     throw error;
-//   }
-// }
-
 // lib/email.ts - TEMPORARY TEST VERSION
 import { Resend } from "resend";
 
