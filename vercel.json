@@ -13,6 +13,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "installCommand": "npm install --legacy-peer-deps",
-  "buildCommand": "prisma generate && prisma migrate deploy && next build",
+  "buildCommand": "prisma generate && next build",
   "outputDirectory": ".next"
 }
